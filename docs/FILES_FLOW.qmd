@@ -1,0 +1,3261 @@
+---title: "Управление файлами и задачами проекта"
+subtitle: "Золотые правила и workflow разработки"
+author: "Команда разработки"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+# Настройки для диаграмм Mermaid
+mermaid:
+  theme: default
+  themeVariables:
+    primaryColor: '#2E86AB'
+    primaryTextColor: '#FFFFFF'
+    primaryBorderColor: '#1A5F7A'
+    lineColor: '#57C4E5'
+    secondaryColor: '#A23B72'
+    tertiaryColor: '#F18F01'
+    background: '#FFFFFF'
+    mainBkg: '#F8F9FA'
+    secondBkg: '#E9ECEF'
+    tertiaryBkg: '#DEE2E6'
+  flowchart:
+    htmlLabels: true
+    curve: basis
+  sequence:
+    diagramMarginX: 50
+    diagramMarginY: 10
+    actorMargin: 50
+    width: 150
+    height: 65
+    boxMargin: 10
+    boxTextMargin: 5
+    noteMargin: 10
+    messageMargin: 35
+    messageAlign: center
+    mirrorActors: true
+    bottomMarginAdj: 1
+    useMaxWidth: true
+    rightAngles: false
+    showSequenceNumbers: false
+  gantt:
+    titleTopMargin: 25
+    barHeight: 20
+    fontFamily: 'Open Sans, sans-serif'
+    fontSize: 11
+    gridLineStartPadding: 35
+    bottomPadding: 25
+    leftPadding: 75
+    rightPadding: 75
+    numberSectionStyles: 4
+    axisFormat: '%m/%d'
+    topAxis: false
+
+---
+
+# 👑 ЗОЛОТОЕ ПРАВИЛО: ФОКУС НА ОДНОЙ ЗАДАЧЕ
+
+**Всегда работай только в рамках одной активной задачи.**
+
+- Не переключайся на другие задачи и не создавай новые, пока пользователь явно не разрешит закрыть текущую.
+- Если задача заблокирована, сообщи об этом и жди указаний.
+- Все действия и создаваемые артефакты (код, документы, тесты) должны относиться только к текущей активной задаче.
+
+## 📋 ОГЛАВЛЕНИЕ
+
+1. [🚨 Критически важно: Нумерация задач](#-критически-важно-нумерация-задач)
+2. [📁 Руководство по управлению файлами](#руководство-по-управлению-файлами-в-папке-задач)
+   - [Создание файлов в задаче](#создание-файлов-в-задаче)
+   - [Проверка реализации](#проверка-реализации)
+   - [Файлы по типу задач](#файлы-по-типу-задач)
+   - [Правила управления файлами](#правила-управления-файлами)
+   - [Чекпойнты управления](#чекпойнты-управления)
+   - [Примеры хороших практик](#примеры-хороших-практик)
+   - [Автоматизация](#автоматизация)
+3. [🎯 MCP Task Orchestrator: Интеграция](#-mcp-task-orchestrator-интеграция-с-управлением-файлами)
+   - [Обзор системы MCP Task Orchestrator](#-обзор-системы-mcp-task-orchestrator)
+   - [Обязательная интеграция MCP-инструментов](#-обязательная-интеграция-mcp-инструментов)
+   - [Ежедневный workflow с MCP](#-ежедневный-workflow-с-mcp)
+   - [Мониторинг и отчетность](#-мониторинг-и-отчетность)
+   - [Интеграция с существующими правилами](#-интеграция-с-существующими-правилами)
+   - [Преимущества интеграции](#-преимущества-интеграции)
+   - [Практические примеры](#-практические-примеры)
+   - [Обязательные чекапойнты](#-обязательные-чекапойнты)
+4. [🧠 Sequential Thinking и Markdown-Rules-MCP](#-sequential-thinking-и-markdown-rules-mcp-интеграция-в-workflow)
+   - [Обязательное использование Sequential Thinking](#-обязательное-использование-sequential-thinking)
+   - [Обязательное использование Markdown-Rules-MCP](#-обязательное-использование-markdown-rules-mcp)
+   - [Интегрированный workflow с MCP инструментами](#-интегрированный-workflow-с-mcp-инструментами)
+   - [Практические примеры интеграции](#-практические-примеры-интеграции)
+   - [Обязательные чекапойнты](#-обязательные-чекапойнты-1)
+   - [Автоматизация workflow](#-автоматизация-workflow)
+5. [🔍 Perplexity MCP: Интеграция исследований](#-perplexity-mcp-интеграция-исследований)
+   - [Обязательное использование Perplexity MCP](#-обязательное-использование-perplexity-mcp)
+   - [Новые файлы для исследований](#-новые-файлы-для-исследований)
+   - [Интегрированный workflow с Perplexity](#-интегрированный-workflow-с-perplexity)
+   - [Автоматизация исследований](#-автоматизация-исследований)
+   - [Интеграция с Task Orchestrator](#-интеграция-с-task-orchestrator)
+   - [Обязательные чекапойнты Perplexity](#-обязательные-чекапойнты-perplexity)
+
+---
+
+## 🚨 КРИТИЧЕСКИ ВАЖНО: НУМЕРАЦИЯ ЗАДАЧ
+
+**🔥 ПАПКА ЗАДАЧИ ОБЯЗАТЕЛЬНО ДОЛЖНА НАЧИНАТЬСЯ С НОМЕРА `NNN_`!**
+
+**❌ НЕПРАВИЛЬНО**: `task-auth-system`, `auth-system`, `001auth-system`  
+**✅ ПРАВИЛЬНО**: `001_task-auth-system`, `002_task-user-profile`, `003_task-payments`
+
+---
+
+## Руководство по управлению файлами в папке задач
+
+## ОБЩАЯ СТРУКТУРА И НАЗНАЧЕНИЕ
+
+### Папка задачи - это изолированное рабочее пространство
+**⚠️ КРИТИЧЕСКИ ВАЖНО**: Название папки задачи **ОБЯЗАТЕЛЬНО** должно начинаться с порядкового номера в формате `NNN_` (например: `001_task-auth-system`), нумерация последовательная по мере появления задач.
+
+```text
+info/sprint1/001_task-auth-system/
+├── requirements.qmd      # ТЗ - основа всего (с диаграммами)
+├── current-stage.qmd     # Живой документ состояния (с прогресс-барами)
+├── changelog.qmd         # История всех изменений (с временной шкалой)
+├── test-cases.qmd        # Сценарии тестирования (с интерактивными элементами)
+├── architecture.qmd      # Архитектурные диаграммы и схемы
+├── research.qmd          # Исследования и анализ (с интерактивными графиками)
+├── performance.qmd       # Метрики производительности (с дашбордами)
+├── security.qmd          # Анализ безопасности (с диаграммами угроз)
+├── technical-debt.qmd    # Технический долг (с приоритизацией)
+├── api-docs.qmd          # API документация (с интерактивными примерами)
+├── database-schema.qmd   # Схемы БД (с ER диаграммами)
+├── deployment.qmd        # Инструкции по деплою (с диаграммами инфраструктуры)
+└── ...                   # Другие файлы по необходимости
+```
+
+---
+
+## СОЗДАНИЕ ФАЙЛОВ В ЗАДАЧЕ
+
+### 1. ОБЯЗАТЕЛЬНЫЕ ФАЙЛЫ (создаются ВСЕГДА)
+**🚨 ВНИМАНИЕ**: Все файлы создаются ТОЛЬКО в папке с правильным именем `NNN_task-name`!
+
+#### `requirements.qmd` - БАЗОВЫЙ ДОКУМЕНТ (QUARTO)
+**Когда создавать**: Самым первым, до любого кода.
+**Цель**: Четко определить ЧТО делать и КАК это проверить с профессиональными диаграммами.
+**Примечание**: Функциональные требования должны быть атомарными, тестируемыми и, по возможности, следовать формату User Story (`Как [роль], я хочу [действие], чтобы [результат]`).
+**Структура**:
+
+```yaml
+---
+title: "ТЗ: [Название задачи]"
+subtitle: "Техническое задание"
+author: "Команда разработки"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+    theme: cosmo
+    css: styles.css
+    mermaid:
+      theme: default
+      themeVariables:
+        primaryColor: '#2E86AB'
+        primaryTextColor: '#FFFFFF'
+        primaryBorderColor: '#1A5F7A'
+        lineColor: '#57C4E5'
+        secondaryColor: '#A23B72'
+        tertiaryColor: '#F18F01'
+        background: '#FFFFFF'
+        mainBkg: '#F8F9FA'
+        secondBkg: '#E9ECEF'
+        tertiaryBkg: '#DEE2E6'
+  pdf:
+    toc: true
+    number-sections: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# Краткое описание {.unnumbered}
+
+::: {.callout-note}
+## Цель задачи
+[Конкретный результат, зачем нужно]
+:::
+
+# Архитектурные диаграммы
+
+## Системная архитектура
+
+```{mermaid}
+graph TD
+    A[User] --> B[Frontend]
+    B --> C[API Gateway]  
+    C --> D[Auth Service]
+    D --> E[Database]
+    C --> F[User Service]
+    F --> E
+```
+
+## Схема данных
+
+```{mermaid}
+erDiagram
+    User {
+        id uuid PK
+        email string
+        password_hash string
+        role enum
+        created_at timestamp
+    }
+    UserProfile {
+        user_id uuid FK
+        first_name string
+        last_name string
+        avatar_url string
+    }
+    User ||--|| UserProfile : has
+```
+
+# Функциональные требования
+
+::: {.callout-tip}
+## Основные требования
+- ✅ Требование 1 (четко, измеримо)
+- ✅ Требование 2
+- ✅ Требование 3
+:::
+
+# Технические требования
+
+::: {.callout-warning}
+## Технические ограничения
+- 🔧 JWT токены с временем жизни 24ч
+- 🔧 Хеширование паролей bcrypt
+- 🔧 Rate limiting: 5 попыток входа за 15 мин
+:::
+
+# Критерии готовности
+
+- [ ] Все API endpoints работают
+- [ ] Покрытие тестами 80%+
+- [ ] Документация API обновлена
+- [ ] Security review пройден
+
+# Ограничения и зависимости
+
+::: {.callout-important}
+## Ограничения
+- Не использовать сторонние OAuth на первом этапе
+- Максимальное время ответа API: 200ms
+- Поддержка только email авторизации
+
+## Зависимости
+- task-database-setup (должна быть готова)
+- Настройка Redis для сессий
+:::
+
+# Оценка сложности
+
+::: {.callout-note}
+**Сложность**: [Простая/Средняя/Сложная/Критическая]
+**Story Points**: [1-13]
+**Время**: [X часов/дней]
+:::
+```
+
+#### `test-cases.qmd` - ПЛАН ТЕСТИРОВАНИЯ (QUARTO)
+**Когда создавать**: Сразу после `requirements.qmd`.
+**Цель**: Определить КАК будем проверять готовность с интерактивными элементами.
+**Примечание**: Рекомендуется писать основные позитивные и негативные тест-кейсы **до начала** написания кода реализации. Это помогает лучше понять требования и спроектировать код (подход TDD).
+**Обновляй при**:
+
+- Изменении требований
+- Добавлении новой функциональности
+- Обнаружении новых edge cases
+- Результатах тестирования
+
+#### `current-stage.md` - ЖИВОЙ СТАТУС
+**Когда обновлять**: После каждого значимого изменения (минимум раз в день).
+**Цель**: Всегда знать текущее состояние работы.
+**Обновляй при**:
+
+- Завершении подзадачи
+- Обнаружении проблем/блокеров
+- Смене приоритетов
+- Готовности к тестированию
+- Изменении оценки времени
+
+#### `changelog.md` - ХРОНОЛОГИЯ ДЕЙСТВИЙ  
+**Когда записывать**: После каждого сеанса работы.
+**Цель**: Полная история всех изменений.
+**Записывай**:
+
+- Что делал конкретно.
+- Какой результат получил.
+- Какие проблемы нашел/решил.
+- Какие файлы создал/изменил.
+- Какие решения принял.
+- **Почему** было принято то или иное решение (контекст).
+
+---
+
+## ПРОВЕРКА РЕАЛИЗАЦИИ
+
+После завершения основной работы по коду, но **перед** финальной актуализацией документов, необходимо провести верификацию.
+
+**Обязательные шаги проверки:**
+
+1. **Запуск тестов**: Выполни команду для запуска всех тестов проекта и убедись, что они проходят успешно. Если тесты падают — задача не может считаться выполненной и требует исправления.
+2. **Проверка критериев готовности**: Пройдись по всем пунктам в `Критериях готовности` из `requirements.md` и проверь их выполнение в коде.
+3. **Поиск старого кода**: Если задача включала рефакторинг, используй инструменты поиска, чтобы убедиться, что старый код полностью удален.
+
+Если любой из этих шагов провалился, обнови `current-stage.md` с описанием найденных проблем и приступай к их исправлению.
+
+---
+
+### 2. ОБЯЗАТЕЛЬНЫЕ ПРОФЕССИОНАЛЬНЫЕ ФАЙЛЫ (QUARTO)
+
+#### `architecture.qmd` - АРХИТЕКТУРНЫЕ ДИАГРАММЫ
+**Когда создавать**: Для всех задач, связанных с архитектурой системы.
+**Цель**: Визуализация архитектурных решений с интерактивными диаграммами.
+
+```yaml
+---
+title: "Архитектура: [Название задачи]"
+subtitle: "Архитектурные диаграммы и схемы"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+    mermaid:
+      theme: default
+      themeVariables:
+        primaryColor: '#2E86AB'
+        primaryTextColor: '#FFFFFF'
+        primaryBorderColor: '#1A5F7A'
+        lineColor: '#57C4E5'
+        secondaryColor: '#A23B72'
+        tertiaryColor: '#F18F01'
+        background: '#FFFFFF'
+        mainBkg: '#F8F9FA'
+        secondBkg: '#E9ECEF'
+        tertiaryBkg: '#DEE2E6'
+---
+
+# Обзор архитектуры
+
+::: {.callout-note}
+## Архитектурные принципы
+- Микросервисная архитектура
+- Event-driven communication
+- Domain-driven design
+:::
+
+# Диаграммы компонентов
+
+## Высокоуровневая архитектура
+
+```{mermaid}
+graph TB
+    subgraph "Frontend Layer"
+        A[React App]
+        B[Next.js SSR]
+    end
+    
+    subgraph "API Gateway"
+        C[Kong Gateway]
+        D[Rate Limiting]
+    end
+    
+    subgraph "Microservices"
+        E[Auth Service]
+        F[User Service]
+        G[Payment Service]
+    end
+    
+    subgraph "Data Layer"
+        H[PostgreSQL]
+        I[Redis Cache]
+        J[Message Queue]
+    end
+    
+    A --> C
+    B --> C
+    C --> E
+    C --> F
+    C --> G
+    E --> H
+    F --> H
+    G --> H
+    E --> I
+    F --> I
+    G --> J
+```
+
+## Диаграмма последовательности
+
+```{mermaid}
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant G as Gateway
+    participant A as Auth Service
+    participant D as Database
+    
+    U->>F: Login Request
+    F->>G: POST /auth/login
+    G->>A: Validate Credentials
+    A->>D: Check User
+    D-->>A: User Data
+    A-->>G: JWT Token
+    G-->>F: Success Response
+    F-->>U: Redirect to Dashboard
+```
+
+# Технические решения
+
+::: {.callout-tip}
+## Выбранные технологии
+- **Backend**: Node.js + Express
+- **Database**: PostgreSQL + Redis
+- **Authentication**: JWT + bcrypt
+- **API**: REST + GraphQL
+:::
+
+#### `performance.qmd` - МЕТРИКИ ПРОИЗВОДИТЕЛЬНОСТИ
+**Когда создавать**: Для задач, влияющих на производительность.
+**Цель**: Мониторинг и визуализация метрик производительности.
+
+```yaml
+---
+title: "Производительность: [Название задачи]"
+subtitle: "Метрики и дашборды производительности"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+    mermaid:
+      theme: default
+      themeVariables:
+        primaryColor: '#2E86AB'
+        primaryTextColor: '#FFFFFF'
+        primaryBorderColor: '#1A5F7A'
+        lineColor: '#57C4E5'
+        secondaryColor: '#A23B72'
+        tertiaryColor: '#F18F01'
+        background: '#FFFFFF'
+        mainBkg: '#F8F9FA'
+        secondBkg: '#E9ECEF'
+        tertiaryBkg: '#DEE2E6'
+---
+
+# Ключевые метрики
+
+## Response Time
+
+```{python}
+#| echo: false
+#| output: true
+import plotly.express as px
+import pandas as pd
+
+# Данные метрик
+data = {
+    'Endpoint': ['/auth/login', '/api/users', '/api/payments', '/api/orders'],
+    'Avg_Response_Time': [150, 200, 300, 250],
+    'P95_Response_Time': [300, 400, 600, 500],
+    'P99_Response_Time': [500, 800, 1200, 1000]
+}
+
+df = pd.DataFrame(data)
+
+fig = px.bar(df, x='Endpoint', y='Avg_Response_Time', 
+             title='Среднее время ответа по endpoint')
+fig.show()
+```
+
+## Throughput
+
+```{python}
+#| echo: false
+#| output: true
+import plotly.graph_objects as go
+
+# Данные throughput
+endpoints = ['/auth/login', '/api/users', '/api/payments', '/api/orders']
+rps = [100, 50, 30, 40]
+
+fig = go.Figure(data=[
+    go.Bar(x=endpoints, y=rps, name='Requests per Second')
+])
+
+fig.update_layout(
+    title='Throughput по endpoint',
+    xaxis_title='Endpoint',
+    yaxis_title='RPS'
+)
+
+fig.show()
+```
+
+# Цели производительности
+
+::: {.callout-warning}
+## SLA требования
+- **Response Time**: < 200ms для 95% запросов
+- **Throughput**: > 1000 RPS
+- **Availability**: 99.9% uptime
+- **Error Rate**: < 0.1%
+:::
+
+#### `security.qmd` - АНАЛИЗ БЕЗОПАСНОСТИ
+**Когда создавать**: Для всех задач, связанных с безопасностью.
+**Цель**: Анализ угроз и мер безопасности.
+
+```yaml
+---
+title: "Безопасность: [Название задачи]"
+subtitle: "Анализ угроз и мер безопасности"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+    mermaid:
+      theme: default
+      themeVariables:
+        primaryColor: '#2E86AB'
+        primaryTextColor: '#FFFFFF'
+        primaryBorderColor: '#1A5F7A'
+        lineColor: '#57C4E5'
+        secondaryColor: '#A23B72'
+        tertiaryColor: '#F18F01'
+        background: '#FFFFFF'
+        mainBkg: '#F8F9FA'
+        secondBkg: '#E9ECEF'
+        tertiaryBkg: '#DEE2E6'
+---
+
+# Threat Model
+
+## Диаграмма угроз
+
+```{mermaid}
+graph TD
+    subgraph "External Threats"
+        A[Malicious Users]
+        B[Bot Attacks]
+        C[DDoS Attacks]
+    end
+    
+    subgraph "Internal Threats"
+        D[Insider Threats]
+        E[Privilege Escalation]
+    end
+    
+    subgraph "System Components"
+        F[Frontend]
+        G[API Gateway]
+        H[Microservices]
+        I[Database]
+    end
+    
+    A --> F
+    B --> G
+    C --> G
+    D --> H
+    E --> I
+    
+    F --> G
+    G --> H
+    H --> I
+```
+
+## Матрица рисков
+
+| Угроза | Вероятность | Влияние | Риск | Меры защиты |
+|--------|-------------|---------|------|-------------|
+| SQL Injection | Низкая | Высокое | Средний | Prepared statements |
+| XSS | Средняя | Среднее | Средний | Input validation |
+| CSRF | Низкая | Среднее | Низкий | CSRF tokens |
+| Brute Force | Высокая | Низкое | Средний | Rate limiting |
+
+# Реализованные меры безопасности
+
+::: {.callout-important}
+## Security Checklist
+- [x] Input validation на всех endpoints
+- [x] SQL injection protection
+- [x] XSS protection
+- [x] CSRF protection
+- [x] Rate limiting
+- [x] JWT token validation
+- [x] Password hashing (bcrypt)
+- [x] HTTPS enforcement
+:::
+
+#### `research.qmd` - ИССЛЕДОВАНИЯ И АНАЛИЗ
+**Когда создавать**: Для задач, требующих исследования технологий.
+**Цель**: Структурированное исследование с интерактивными элементами.
+
+```yaml
+---
+title: "Исследования: [Название задачи]"
+subtitle: "Анализ технологий и решений"
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo
+    mermaid:
+      theme: default
+      themeVariables:
+        primaryColor: '#2E86AB'
+        primaryTextColor: '#FFFFFF'
+        primaryBorderColor: '#1A5F7A'
+        lineColor: '#57C4E5'
+        secondaryColor: '#A23B72'
+        tertiaryColor: '#F18F01'
+        background: '#FFFFFF'
+        mainBkg: '#F8F9FA'
+        secondBkg: '#E9ECEF'
+        tertiaryBkg: '#DEE2E6'
+---
+
+# Цель исследования
+
+::: {.callout-note}
+## Исследуемые вопросы
+- Какие технологии лучше подходят для задачи?
+- Какие есть альтернативные решения?
+- Какие риски и ограничения?
+:::
+
+# Сравнительный анализ
+
+## Технологии
+
+```{python}
+#| echo: false
+#| output: true
+import plotly.graph_objects as go
+
+technologies = ['JWT', 'Session-based', 'OAuth 2.0', 'SAML']
+performance = [9, 7, 6, 5]
+security = [8, 9, 9, 10]
+complexity = [6, 8, 4, 3]
+scalability = [10, 6, 8, 7]
+
+fig = go.Figure()
+
+fig.add_trace(go.Scatterpolar(
+    r=performance,
+    theta=technologies,
+    fill='toself',
+    name='Performance'
+))
+
+fig.add_trace(go.Scatterpolar(
+    r=security,
+    theta=technologies,
+    fill='toself',
+    name='Security'
+))
+
+fig.update_layout(
+    polar=dict(
+        radialaxis=dict(
+            visible=True,
+            range=[0, 10]
+        )),
+    showlegend=True,
+    title="Сравнение технологий аутентификации"
+)
+
+fig.show()
+```
+
+# Рекомендации
+
+::: {.callout-tip}
+## Итоговое решение
+**Выбрано**: JWT с refresh токенами
+**Причины**:
+- Stateless архитектура
+- Хорошая производительность
+- Простота реализации
+- Широкая поддержка
+:::
+
+### 3. ДОПОЛНИТЕЛЬНЫЕ ФАЙЛЫ (по необходимости)
+
+#### `api-docs.qmd` - ДОКУМЕНТАЦИЯ API (QUARTO)
+**Создавать когда**: Задача включает создание/изменение API
+**Содержание**:
+
+```markdown
+# API Документация: [Название задачи]
+
+## Endpoints
+
+### POST /api/auth/login
+**Описание**: Авторизация пользователя
+**Запрос**:
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+**Ответ 200**:
+```json
+{
+  "access_token": "jwt_token_here",
+  "refresh_token": "refresh_token_here", 
+  "user": {
+    "id": "uuid",
+    "email": "user@example.com",
+    "role": "user"
+  }
+}
+```
+**Ошибки**:
+- 400: Невалидные данные
+- 401: Неверные учетные данные
+- 429: Превышен лимит попыток
+```
+
+#### `database-schema.sql` - СХЕМЫ БАЗЫ ДАННЫХ
+**Создавать когда**: Задача требует изменений в БД
+**Содержание**:
+
+```sql
+-- Схема для системы авторизации
+-- Задача: task-auth-system
+-- Создано: 2025-01-15
+
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(50) DEFAULT 'user',
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW(),
+    last_login TIMESTAMP,
+    is_active BOOLEAN DEFAULT true
+);
+
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_role ON users(role);
+
+-- Миграция
+-- UP: Создание таблицы users
+-- DOWN: DROP TABLE users;
+```
+
+#### `research.md` - ИССЛЕДОВАНИЯ И АНАЛИЗ
+**Создавать когда**: Нужно изучить технологии/подходы перед реализацией
+**Содержание**:
+
+```markdown
+# Исследование: [Тема]
+
+## Задача
+[Что нужно выяснить]
+
+## Варианты решений
+
+### Вариант 1: JWT токены
+**Плюсы**:
+- Stateless
+- Масштабируемость
+- Стандарт индустрии
+
+**Минусы**:  
+- Сложность отзыва
+- Размер токена
+
+**Ссылки**:
+- https://jwt.io/
+- https://tools.ietf.org/html/rfc7519
+
+### Вариант 2: Session-based auth
+**Плюсы**:
+- Простота отзыва
+- Меньше данных в запросе
+
+**Минусы**:
+- Нужен shared storage
+- Не stateless
+
+## Рекомендация
+Использовать JWT с коротким временем жизни + refresh токены
+**Причины**: Баланс между безопасностью и производительностью
+
+## Связанные источники
+[Список полезных ссылок]
+```
+
+#### `deployment.md` - ИНСТРУКЦИИ ПО ДЕПЛОЮ
+**Создавать когда**: Задача требует особого деплоя или настройки
+**Содержание**:
+
+```markdown
+# Деплой: [Название задачи]
+
+## Предварительные требования
+- Node.js 18+
+- PostgreSQL 15+  
+- Redis 6+
+
+## Переменные окружения
+```env
+JWT_SECRET=your_secret_key
+JWT_EXPIRES_IN=24h
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=myapp
+DB_USER=postgres
+DB_PASSWORD=password
+REDIS_URL=redis://localhost:6379
+```
+
+## Команды деплоя
+```bash
+# 1. Остановка сервиса
+sudo systemctl stop myapp
+
+# 2. Обновление кода
+git pull origin main
+
+# 3. Установка зависимостей
+npm ci --production
+
+# 4. Миграции БД
+npm run migrate
+
+# 5. Запуск сервиса
+sudo systemctl start myapp
+
+# 6. Проверка
+curl -f http://localhost:3000/health
+```
+
+## Откат (если что-то пошло не так)
+```bash
+git checkout previous_commit
+npm ci --production  
+npm run migrate:rollback
+sudo systemctl restart myapp
+```
+
+## Мониторинг после деплоя
+- Проверить логи: `sudo journalctl -u myapp -f`
+- Проверить метрики в Grafana
+- Провести smoke tests
+```
+
+#### `meeting-notes.md` - ЗАМЕТКИ ВСТРЕЧ
+**Создавать когда**: По задаче проводились встречи/обсуждения
+**Содержание**:
+
+```markdown
+# Заметки встреч: [Название задачи]
+
+## Встреча 15.01.2025 - Обсуждение требований
+**Участники**: Иван (Dev), Мария (PM), Алексей (QA)
+
+### Решения:
+- Использовать JWT с refresh токенами
+- Время жизни access токена: 15 минут
+- Время жизни refresh токена: 30 дней
+- Rate limiting: 5 попыток за 15 минут
+
+### Action items:
+- [ ] Иван: Создать API endpoints до 18.01
+- [ ] Мария: Согласовать UI макеты с дизайном
+- [ ] Алексей: Подготовить тест-кейсы до 17.01
+
+### Вопросы к следующей встрече:
+- Нужна ли двухфакторная авторизация?
+- Интеграция с внешним LDAP?
+
+## Встреча 18.01.2025 - Ревью прогресса
+[Следующие встречи...]
+```
+
+#### `technical-debt.md` - ТЕХНИЧЕСКИЙ ДОЛГ
+**Создавать когда**: В процессе нашли вещи, которые надо улучшить потом
+**Содержание**:
+
+```markdown
+# Технический долг: [Название задачи]
+
+## Высокий приоритет
+
+### TD-001: Оптимизация SQL запросов
+**Проблема**: Запрос получения пользователя делает N+1 запросов
+**Файл**: `services/user-service.js:45`
+**Влияние**: Медленный ответ API (>500ms)
+**Решение**: Добавить JOIN запрос или использовать DataLoader
+**Оценка**: 4 часа
+**Дедлайн**: До конца спринта
+
+### TD-002: Улучшить error handling
+**Проблема**: Ошибки не логируются структурированно  
+**Файл**: `controllers/auth-controller.js`
+**Влияние**: Сложно дебажить проблемы в production
+**Решение**: Добавить Winston logger с correlation ID
+**Оценка**: 6 часов
+**Дедлайн**: Следующий спринт
+
+## Средний приоритет
+
+### TD-003: Добавить rate limiting на уровне nginx
+**Проблема**: Rate limiting только на уровне приложения
+**Влияние**: Приложение получает лишнюю нагрузку
+**Решение**: Настроить nginx rate limiting
+**Оценка**: 2 часа
+
+## Низкий приоритет
+
+### TD-004: Рефакторинг validation логики
+**Проблема**: Валидация разбросана по контроллерам
+**Влияние**: Дублирование кода
+**Решение**: Создать централизованные validation middleware
+**Оценка**: 8 часов
+```
+
+---
+
+## ФАЙЛЫ ПО ТИПУ ЗАДАЧ
+
+### Для UI/UX задач дополнительно создавай:
+
+#### `mockups/` - ПАПКА С МАКЕТАМИ
+- `desktop-mockup.png` - макеты для десктопа
+- `mobile-mockup.png` - мобильные версии
+- `user-flow.png` - схемы пользовательских сценариев
+- `style-guide.md` - цвета, шрифты, отступы
+
+#### `ui-components.md` - КОМПОНЕНТЫ
+```markdown
+# UI Компоненты: [Название задачи]
+
+## LoginForm
+**Файл**: `components/LoginForm.tsx`
+**Props**:
+- onSubmit: (email, password) => void
+- loading: boolean
+- error: string | null
+
+**Состояния**:
+- Default
+- Loading  
+- Error
+- Success
+
+## Использование
+```tsx
+<LoginForm 
+  onSubmit={handleLogin}
+  loading={isLoading}
+  error={loginError}
+/>
+```
+```
+
+### Для Backend задач дополнительно создавай:
+
+#### `performance.md` - МЕТРИКИ ПРОИЗВОДИТЕЛЬНОСТИ
+```markdown
+# Производительность: [Название задачи]
+
+## Benchmarks
+
+### API /auth/login
+- **Цель**: < 200ms response time
+- **Текущее**: 150ms average
+- **Нагрузка**: 100 RPS
+- **Память**: 45MB per process
+
+### Database queries
+- **User lookup**: 15ms average
+- **Password verification**: 80ms (bcrypt)
+- **Token generation**: 5ms
+
+## Оптимизации
+1. Добавлен индекс по email - улучшение на 60%
+2. Connection pooling - снижение latency на 25%
+3. Кеширование user roles в Redis - экономия 30ms per request
+```
+
+#### `security.md` - СООБРАЖЕНИЯ БЕЗОПАСНОСТИ
+```markdown
+# Безопасность: [Название задачи]
+
+## Threat Model
+- **SQL Injection**: Защита через prepared statements
+- **XSS**: Валидация и экранирование входных данных
+- **CSRF**: CSRF токены для форм
+- **Brute Force**: Rate limiting + account lockout
+
+## Implemented Security Measures
+- Bcrypt hashing (cost factor: 12)
+- JWT signing with HS256
+- Input validation with Joi
+- Helmet.js для HTTP headers
+- CORS настроен для specific origins
+
+## Security Checklist
+- [ ] Dependency vulnerability scan
+- [ ] Static code analysis (SonarQube)  
+- [ ] Penetration testing
+- [ ] Security headers verification
+- [ ] Secrets rotation procedure
+```
+
+---
+
+## ПРАВИЛА УПРАВЛЕНИЯ ФАЙЛАМИ
+
+### 1. ИМЕНОВАНИЕ ФАЙЛОВ
+**🔥 ПЕРВОЕ ПРАВИЛО**: Папка задачи **ОБЯЗАТЕЛЬНО** начинается с номера `NNN_`!
+
+- **Только английские** символы, цифры, дефисы
+- **Понятные имена**: `api-docs.md`, не `docs.md`
+- **Префиксы по типу**: `test-`, `deploy-`, `research-`
+- **Даты в названиях**: `research-auth-methods-2025-01-15.md`
+
+### 2. КОГДА СОЗДАВАТЬ НОВЫЕ ФАЙЛЫ
+**Создавай отдельный файл когда**:
+- Документ > 200 строк
+- Информация логически отделена от других документов
+- Нужен отдельный файл для внешней ссылки
+- Несколько людей могут работать с разными частями
+
+**НЕ создавай лишние файлы когда**:
+- Информация < 50 строк
+- Тесно связано с существующим документом
+- Используется только один раз
+
+### 3. СТРУКТУРА ПАПОК ВНУТРИ ЗАДАЧИ
+```text
+001_task-название/
+├── requirements.qmd         # Основные файлы - в корне (Quarto)
+├── current-stage.qmd
+├── changelog.qmd
+├── test-cases.qmd
+├── architecture.qmd         # Архитектурные диаграммы
+├── performance.qmd          # Метрики производительности
+├── security.qmd             # Анализ безопасности
+├── research.qmd             # Исследования и анализ
+├── specs/                   # Папки по типу содержимого
+│   ├── api-docs.qmd
+│   ├── database-schema.qmd
+│   └── technical-debt.qmd
+├── design/                  # UI/UX материалы
+│   ├── mockups.png
+│   ├── user-flow.qmd        # Интерактивные диаграммы пользовательских сценариев
+│   └── style-guide.qmd
+├── research/                # Исследования
+│   ├── auth-methods.qmd
+│   └── security-analysis.qmd
+└── deployment/              # DevOps
+    ├── deployment.qmd
+    ├── monitoring.qmd
+    └── rollback-plan.qmd
+```
+
+### 4. ССЫЛКИ МЕЖДУ ФАЙЛАМИ
+**Используй относительные ссылки**:
+```markdown
+См. детали в [API документации](./specs/api-docs.qmd)
+Макеты в папке [design/mockups.png](./design/mockups.png)
+Архитектурные диаграммы в [architecture.qmd](./architecture.qmd)
+```
+
+**Ссылки на другие задачи**:
+```markdown
+Зависит от [task-database-setup](../task-database-setup/requirements.qmd)
+См. исследования в [research.qmd](./research.qmd)
+```
+
+### 5. ВЕРСИОНИРОВАНИЕ ДОКУМЕНТОВ
+**Для критических изменений добавляй версии в changelog**:
+```markdown
+## 2025-01-15 - v1.1 requirements.md
+- Добавлено требование двухфакторной авторизации
+- Изменены критерии производительности с 300ms на 200ms
+- Удалено требование поддержки IE11
+
+## 2025-01-14 - v1.0 requirements.md  
+- Первоначальная версия ТЗ
+```
+
+---
+
+## QUARTO-СПЕЦИФИЧНЫЕ ВОЗМОЖНОСТИ
+
+### YAML Front Matter
+**Обязательно для всех .qmd файлов**:
+```yaml
+---
+title: "Название документа"
+subtitle: "Подзаголовок"
+author: "Автор"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+    theme: cosmo
+    css: styles.css
+  pdf:
+    toc: true
+    number-sections: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+```
+
+### Интерактивные элементы
+- **Callouts**: `::: {.callout-note}`, `::: {.callout-warning}`, `::: {.callout-tip}`
+- **Диаграммы**: Mermaid, PlantUML, D3.js
+- **Графики**: Plotly, Observable Plot, Vega-Lite
+- **Математика**: LaTeX формулы
+- **Код**: Подсветка синтаксиса с выводом
+
+### Автоматическая генерация
+- **TOC**: Автоматическое оглавление
+- **Перекрестные ссылки**: `@ref(fig:diagram)`
+- **Нумерация**: Автоматическая нумерация секций и рисунков
+- **Навигация**: Автоматическая навигация между документами
+
+### Интеграция с MCP
+- **Автогенерация**: MCP инструменты могут генерировать .qmd контент
+- **Диаграммы**: Автоматическое создание Mermaid диаграмм
+- **Метрики**: Автоматическое обновление графиков производительности
+- **Исследования**: Интеграция с Perplexity MCP для исследований
+
+### 🎨 Настройка цветов Mermaid диаграмм
+
+#### **Проблема с цветами по умолчанию**
+Quarto по умолчанию использует базовую тему Mermaid, которая может не соответствовать требованиям по цветам. Диаграммы получаются с неконтрастными или неподходящими цветами.
+
+#### **Решение: Правильная настройка цветов**
+
+##### **1. Глобальная настройка в YAML заголовке**
+```yaml
+---
+format:
+  html:
+    mermaid:
+      theme: default  # или dark, forest, neutral
+      themeVariables:
+        primaryColor: '#2E86AB'      # Основной цвет узлов
+        primaryTextColor: '#FFFFFF'  # Цвет текста в узлах
+        primaryBorderColor: '#1A5F7A' # Цвет границ узлов
+        lineColor: '#57C4E5'         # Цвет линий
+        secondaryColor: '#A23B72'    # Вторичный цвет
+        tertiaryColor: '#F18F01'     # Третичный цвет
+        background: '#FFFFFF'        # Фон диаграммы
+        mainBkg: '#F8F9FA'          # Фон основных узлов
+        secondBkg: '#E9ECEF'        # Фон вторичных узлов
+        tertiaryBkg: '#DEE2E6'      # Фон третичных узлов
+---
+```
+
+##### **2. Локальная настройка цветов в диаграмме**
+```markdown
+```{mermaid}
+graph TD
+    A[Узел 1] --> B[Узел 2]
+    B --> C[Узел 3]
+    
+    %% Определение стилей
+    classDef redNode fill:#ff6b6b,stroke:#d63031,stroke-width:2px,color:#fff
+    classDef greenNode fill:#00b894,stroke:#00a085,stroke-width:2px,color:#fff
+    classDef blueNode fill:#74b9ff,stroke:#0984e3,stroke-width:2px,color:#fff
+    
+    %% Применение стилей
+    class A redNode
+    class B greenNode
+    class C blueNode
+```
+```
+
+#### **Рекомендуемые цветовые схемы**
+
+##### **Схема 1: Профессиональная (сине-серая)**
+```css
+primaryColor: '#2E86AB'      /* Основной синий */
+secondaryColor: '#A23B72'    /* Фиолетовый */
+tertiaryColor: '#F18F01'     /* Оранжевый */
+lineColor: '#57C4E5'         /* Светло-синий */
+background: '#FFFFFF'        /* Белый фон */
+```
+
+##### **Схема 2: Статусная (красный-желтый-зеленый)**
+```css
+/* Для проблем */
+problemNode: fill:#ff6b6b,stroke:#d63031,color:#fff
+
+/* Для решений */
+solutionNode: fill:#00b894,stroke:#00a085,color:#fff
+
+/* Для предупреждений */
+warningNode: fill:#fdcb6e,stroke:#e17055,color:#000
+```
+
+##### **Схема 3: Архитектурная (многоцветная)**
+```css
+/* Frontend */
+frontend: fill:#e17055,stroke:#d63031,color:#fff
+
+/* API */
+api: fill:#00b894,stroke:#00a085,color:#fff
+
+/* Business Logic */
+business: fill:#74b9ff,stroke:#0984e3,color:#fff
+
+/* Data Layer */
+data: fill:#a29bfe,stroke:#6c5ce7,color:#fff
+```
+
+#### **Полезные цветовые палитры**
+
+##### **Material Design Colors**
+```css
+/* Красные */
+#ff6b6b, #d63031, #e17055
+
+/* Зеленые */
+#00b894, #00a085, #55a3ff
+
+/* Синие */
+#74b9ff, #0984e3, #2E86AB
+
+/* Фиолетовые */
+#a29bfe, #6c5ce7, #A23B72
+
+/* Желтые/Оранжевые */
+#fdcb6e, #e17055, #F18F01
+
+/* Серые */
+#636e72, #2d3436, #ddd
+```
+
+##### **Flat UI Colors**
+```css
+/* Основные */
+#3498db, #2ecc71, #e74c3c, #f39c12
+
+/* Дополнительные */
+#9b59b6, #1abc9c, #34495e, #e67e22
+
+/* Нейтральные */
+#95a5a6, #7f8c8d, #bdc3c7, #ecf0f1
+```
+
+#### **Рекомендации по использованию**
+
+##### **1. Контрастность**
+- Используйте темный текст на светлом фоне
+- Или светлый текст на темном фоне
+- Избегайте похожих оттенков
+
+##### **2. Семантика цветов**
+- 🔴 **Красный**: ошибки, проблемы, критические состояния
+- 🟡 **Желтый**: предупреждения, внимание
+- 🟢 **Зеленый**: успех, завершение, положительные состояния
+- 🔵 **Синий**: информация, процессы, нейтральные состояния
+- 🟣 **Фиолетовый**: специальные функции, административные
+
+##### **3. Количество цветов**
+- Не используйте более 5-6 цветов в одной диаграмме
+- Группируйте связанные элементы одним цветом
+- Используйте оттенки одного цвета для подгрупп
+
+##### **4. Доступность**
+- Проверяйте контрастность для людей с нарушениями зрения
+- Не полагайтесь только на цвет для передачи информации
+- Добавляйте иконки или текст для дополнительного контекста
+
+#### **Примеры правильного использования**
+
+##### **Диаграмма архитектуры с правильными цветами**
+```markdown
+```{mermaid}
+graph TB
+    subgraph "Frontend Layer"
+        UI[User Interface]
+        API_CLIENT[API Client]
+    end
+    
+    subgraph "API Layer"
+        GATEWAY[API Gateway]
+        AUTH[Authentication]
+    end
+    
+    subgraph "Business Layer"
+        SERVICE[Business Service]
+        LOGIC[Business Logic]
+    end
+    
+    subgraph "Data Layer"
+        DB[(Database)]
+        CACHE[(Cache)]
+    end
+    
+    UI --> API_CLIENT
+    API_CLIENT --> GATEWAY
+    GATEWAY --> AUTH
+    AUTH --> SERVICE
+    SERVICE --> LOGIC
+    LOGIC --> DB
+    LOGIC --> CACHE
+    
+    classDef frontend fill:#e17055,stroke:#d63031,stroke-width:2px,color:#fff
+    classDef api fill:#00b894,stroke:#00a085,stroke-width:2px,color:#fff
+    classDef business fill:#74b9ff,stroke:#0984e3,stroke-width:2px,color:#fff
+    classDef data fill:#a29bfe,stroke:#6c5ce7,stroke-width:2px,color:#fff
+    
+    class UI,API_CLIENT frontend
+    class GATEWAY,AUTH api
+    class SERVICE,LOGIC business
+    class DB,CACHE data
+```
+```
+
+##### **Диаграмма статусов с семантическими цветами**
+```markdown
+```{mermaid}
+graph TD
+    START([Начало]) --> CHECK{Проверка}
+    CHECK -->|Успех| SUCCESS[✅ Успешно]
+    CHECK -->|Ошибка| ERROR[❌ Ошибка]
+    CHECK -->|Предупреждение| WARNING[⚠️ Предупреждение]
+    
+    SUCCESS --> END([Конец])
+    ERROR --> END
+    WARNING --> END
+    
+    classDef startEnd fill:#74b9ff,stroke:#0984e3,stroke-width:3px,color:#fff
+    classDef success fill:#00b894,stroke:#00a085,stroke-width:2px,color:#fff
+    classDef error fill:#ff6b6b,stroke:#d63031,stroke-width:2px,color:#fff
+    classDef warning fill:#fdcb6e,stroke:#e17055,stroke-width:2px,color:#000
+    classDef decision fill:#a29bfe,stroke:#6c5ce7,stroke-width:2px,color:#fff
+    
+    class START,END startEnd
+    class SUCCESS success
+    class ERROR error
+    class WARNING warning
+    class CHECK decision
+```
+```
+
+#### **Заключение**
+Правильная настройка цветов в Mermaid диаграммах делает документацию более профессиональной и читаемой. Используйте:
+
+1. **YAML настройки** для глобальных цветов темы
+2. **classDef** для локальных стилей узлов
+3. **Семантические цвета** для лучшего понимания
+4. **Контрастные сочетания** для читаемости
+
+Это значительно улучшит качество вашей технической документации!
+
+---
+
+## 🎨 СОЗДАНИЕ КРАСИВЫХ ДОКУМЕНТОВ И ОТЧЕТОВ
+
+### **ПРОФЕССИОНАЛЬНЫЕ СТАНДАРТЫ ДОКУМЕНТАЦИИ**
+
+#### **1. Обязательные элементы для всех .qmd файлов**
+
+##### **YAML заголовок с полными настройками**
+```yaml
+---
+title: "Название документа"
+subtitle: "Подзаголовок"
+author: "Команда разработки"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 4
+    code-fold: true
+    code-tools: true
+    theme: cosmo
+    css: |
+      /* Убираем серый фон у subgraph'ов в Mermaid */
+      .mermaid .cluster rect {
+        fill: transparent !important;
+        stroke: #333 !important;
+        stroke-width: 1px !important;
+      }
+      .mermaid .cluster text {
+        fill: #333 !important;
+        font-weight: bold !important;
+      }
+      .mermaid .cluster {
+        fill: transparent !important;
+        background: transparent !important;
+      }
+      /* Дополнительные стили для полного удаления фона */
+      .mermaid .cluster rect[fill="#e1e1e1"] {
+        fill: transparent !important;
+      }
+      .mermaid .cluster rect[fill="#E1E1E1"] {
+        fill: transparent !important;
+      }
+      .mermaid .cluster rect[fill="#e1e1e166"] {
+        fill: transparent !important;
+      }
+      .mermaid .cluster rect[fill="#E1E1E166"] {
+        fill: transparent !important;
+      }
+      /* Убираем фон у всех rect элементов в cluster */
+      .mermaid .cluster rect {
+        fill: transparent !important;
+        background: transparent !important;
+      }
+    mermaid:
+      theme: default
+      themeVariables:
+        primaryColor: '#2E86AB'
+        primaryTextColor: '#FFFFFF'
+        primaryBorderColor: '#1A5F7A'
+        lineColor: '#57C4E5'
+        secondaryColor: '#A23B72'
+        tertiaryColor: '#F18F01'
+        background: '#FFFFFF'
+        mainBkg: '#F8F9FA'
+        secondBkg: '#E9ECEF'
+        tertiaryBkg: '#DEE2E6'
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+```
+
+##### **Callout блоки для структурирования**
+```markdown
+::: {.callout-note}
+## Архитектурные принципы
+- Микросервисная архитектура
+- Event-driven communication
+- Domain-driven design
+:::
+
+::: {.callout-warning}
+## Технические ограничения
+- JWT токены с временем жизни 24ч
+- Хеширование паролей bcrypt
+- Rate limiting: 5 попыток входа за 15 мин
+:::
+
+::: {.callout-important}
+## Критически важные меры безопасности
+- Input validation на всех endpoints
+- SQL injection protection
+- XSS protection
+:::
+
+::: {.callout-tip}
+## Основные требования
+- Требование 1 (четко, измеримо)
+- Требование 2
+- Требование 3
+:::
+```
+
+#### **2. Правильные Mermaid диаграммы**
+
+##### **❌ НЕПРАВИЛЬНО** - диаграммы с серым фоном:
+```mermaid
+graph TD
+    subgraph "Client Layer"
+        A[Telegram Bot Interface]
+        B[Web API Gateway]
+    end
+```
+
+##### **✅ ПРАВИЛЬНО** - диаграммы с прозрачным фоном:
+```mermaid
+graph TB
+    subgraph "Client Layer"
+        A[Telegram Bot Interface]
+        B[Web API Gateway]
+        C[Admin Dashboard]
+    end
+    
+    subgraph "API Gateway Layer"
+        D[FastAPI Gateway]
+        E[Authentication Service]
+        F[Rate Limiting]
+        G[Request Router]
+    end
+    
+    A --> D
+    B --> D
+    C --> D
+    D --> E
+    D --> F
+    D --> G
+```
+
+#### **3. Семантические цвета для диаграмм**
+```markdown
+```{mermaid}
+graph TD
+    START([Начало]) --> CHECK{Проверка}
+    CHECK -->|Успех| SUCCESS[✅ Успешно]
+    CHECK -->|Ошибка| ERROR[❌ Ошибка]
+    CHECK -->|Предупреждение| WARNING[⚠️ Предупреждение]
+    
+    SUCCESS --> END([Конец])
+    ERROR --> END
+    WARNING --> END
+    
+    classDef startEnd fill:#74b9ff,stroke:#0984e3,stroke-width:3px,color:#fff
+    classDef success fill:#00b894,stroke:#00a085,stroke-width:2px,color:#fff
+    classDef error fill:#ff6b6b,stroke:#d63031,stroke-width:2px,color:#fff
+    classDef warning fill:#fdcb6e,stroke:#e17055,stroke-width:2px,color:#000
+    classDef decision fill:#a29bfe,stroke:#6c5ce7,stroke-width:2px,color:#fff
+    
+    class START,END startEnd
+    class SUCCESS success
+    class ERROR error
+    class WARNING warning
+    class CHECK decision
+```
+```
+
+#### **4. Интерактивные элементы**
+```python
+#| echo: false
+#| output: true
+import plotly.express as px
+import pandas as pd
+
+# Данные метрик
+data = {
+    'Endpoint': ['/auth/login', '/api/users', '/api/payments', '/api/orders'],
+    'Avg_Response_Time': [150, 200, 300, 250],
+    'P95_Response_Time': [300, 400, 600, 500],
+    'P99_Response_Time': [500, 800, 1200, 1000]
+}
+
+df = pd.DataFrame(data)
+
+fig = px.bar(df, x='Endpoint', y='Avg_Response_Time', 
+             title='Среднее время ответа по endpoint')
+fig.show()
+```
+
+#### **5. Структурированные таблицы**
+```markdown
+| Метрика | Значение | Статус |
+|---------|----------|--------|
+| Response Time | < 200ms | ✅ |
+| Throughput | > 1000 RPS | ✅ |
+| Availability | 99.9% uptime | ⚠️ |
+| Error Rate | < 0.1% | ❌ |
+```
+
+#### **6. Прогресс-бары и статусы**
+```markdown
+## Прогресс по требованиям:
+### Функциональные требования:
+- [x] ✅ Требование 1 - выполнено
+- [-] 🔄 Требование 2 - в работе (70%)
+- [ ] ⏳ Требование 3 - не начато
+
+### Технические требования:
+- [x] ✅ Техтребование 1 - готово
+- [-] 🔄 Техтребование 2 - в процессе
+```
+
+### **ЛУЧШИЕ ПРАКТИКИ ДЛЯ ПРОФЕССИОНАЛЬНЫХ ОТЧЕТОВ**
+
+#### **1. Структура документа**
+- **Оглавление** - автоматически генерируется Quarto
+- **Краткое резюме** - в начале документа
+- **Детальные разделы** - с подзаголовками
+- **Заключение** - с выводами и рекомендациями
+
+#### **2. Визуальная иерархия**
+- **H1** - основные разделы
+- **H2** - подразделы
+- **H3** - детали
+- **Callout блоки** - для важной информации
+- **Таблицы** - для структурированных данных
+
+#### **3. Цветовая схема**
+- **Синий** (#2E86AB) - основная информация
+- **Зеленый** (#00b894) - успех, завершение
+- **Красный** (#ff6b6b) - ошибки, проблемы
+- **Оранжевый** (#F18F01) - предупреждения
+- **Фиолетовый** (#A23B72) - специальные функции
+
+#### **4. Диаграммы и схемы**
+- **Архитектурные диаграммы** - для системного обзора
+- **Диаграммы последовательности** - для процессов
+- **Диаграммы состояний** - для workflow
+- **Графики производительности** - для метрик
+
+#### **5. Интерактивность**
+- **Сворачиваемые блоки кода** - `code-fold: true`
+- **Интерактивные графики** - Plotly
+- **Навигация** - автоматическое оглавление
+- **Поиск** - встроенный поиск Quarto
+
+### **АВТОМАТИЗАЦИЯ СОЗДАНИЯ КРАСИВЫХ ДОКУМЕНТОВ**
+
+#### **Глобальный файл конфигурации `_quarto.yml`**
+```yaml
+project:
+  type: website
+  output-dir: docs
+
+format:
+  html:
+    theme: cosmo
+    css: |
+      /* Убираем серый фон у subgraph'ов в Mermaid диаграммах */
+      .mermaid .cluster rect {
+        fill: transparent !important;
+        stroke: #333 !important;
+        stroke-width: 1px !important;
+      }
+      .mermaid .cluster text {
+        fill: #333 !important;
+        font-weight: bold !important;
+      }
+      .mermaid .cluster {
+        fill: transparent !important;
+        background: transparent !important;
+      }
+      /* Дополнительные стили для полного удаления фона */
+      .mermaid .cluster rect[fill="#e1e1e1"] {
+        fill: transparent !important;
+      }
+      .mermaid .cluster rect[fill="#E1E1E1"] {
+        fill: transparent !important;
+      }
+      .mermaid .cluster rect[fill="#e1e1e166"] {
+        fill: transparent !important;
+      }
+      .mermaid .cluster rect[fill="#E1E1E166"] {
+        fill: transparent !important;
+      }
+      /* Убираем фон у всех rect элементов в cluster */
+      .mermaid .cluster rect {
+        fill: transparent !important;
+        background: transparent !important;
+      }
+    toc: true
+    code-fold: true
+    code-tools: true
+
+execute:
+  echo: true
+  warning: false
+  message: false
+```
+
+#### **Шаблоны для быстрого создания**
+```bash
+# Создание шаблона документа
+quarto create project . --type website
+
+# Компиляция документа
+quarto render document.qmd
+
+# Предварительный просмотр
+quarto preview document.qmd
+```
+
+### **ЧЕК-ЛИСТ КАЧЕСТВА ДОКУМЕНТА**
+
+#### **Перед публикацией проверить:**
+- [ ] YAML заголовок содержит все необходимые настройки
+- [ ] CSS стили убирают серый фон у Mermaid диаграмм
+- [ ] Все диаграммы используют семантические цвета
+- [ ] Callout блоки структурируют важную информацию
+- [ ] Таблицы форматированы правильно
+- [ ] Прогресс-бары показывают актуальное состояние
+- [ ] Интерактивные элементы работают корректно
+- [ ] Документ компилируется без ошибок
+- [ ] Оглавление генерируется автоматически
+- [ ] Навигация работает корректно
+
+---
+
+## ЧЕКПОЙНТЫ УПРАВЛЕНИЯ
+
+### Ежедневно:
+- [ ] Обновлен `current-stage.qmd`
+- [ ] Добавлены записи в `changelog.qmd`
+- [ ] Проверены ссылки между файлами
+- [ ] Обновлены диаграммы в `architecture.qmd`
+- [ ] Актуализированы метрики в `performance.qmd`
+
+### При изменении требований:
+- [ ] Обновлен `requirements.qmd`
+- [ ] Синхронизированы `test-cases.qmd`
+- [ ] Проверены зависимые задачи
+- [ ] Обновлены диаграммы архитектуры
+
+### Перед завершением задачи:
+- [ ] Все .qmd файлы актуальны
+- [ ] Нет dead links
+- [ ] Документация покрывает все реализованное
+- [ ] Технический долг задокументирован
+- [ ] Диаграммы соответствуют реализации
+- [ ] Метрики производительности актуальны
+- [ ] Анализ безопасности завершен
+
+### При передаче задачи другому разработчику:
+- [ ] `current-stage.md` описывает текущее состояние
+- [ ] `changelog.md` содержит всю историю
+- [ ] Все решения задокументированы
+- [ ] Указаны контакты для вопросов
+
+---
+
+## ПРИМЕРЫ ХОРОШИХ ПРАКТИК
+
+### ✅ ПРАВИЛЬНО:
+- **Папка задачи**: `001_task-auth-system` (с номером!)
+- Файл `api-docs.qmd` содержит все endpoints с интерактивными примерами
+- `test-cases.qmd` покрывает все сценарии из requirements с диаграммами
+- `changelog.qmd` ведется ежедневно с конкретными деталями
+- Схемы в `requirements.qmd` отражают реальную архитектуру
+- `architecture.qmd` содержит интерактивные диаграммы компонентов
+- `performance.qmd` с актуальными метриками и графиками
+- `security.qmd` с анализом угроз и мерами защиты
+- **Все диаграммы Mermaid** используют правильные цвета и семантические схемы
+- **YAML заголовки** содержат настройки цветов Mermaid для профессионального вида
+
+### ❌ НЕПРАВИЛЬНО:
+- **Папка задачи**: `task-auth-system` (БЕЗ номера!)
+- Файл `docs.qmd` с кучей разной информации
+- `test-cases.qmd` с общими фразами "протестировать авторизацию"
+- `changelog.qmd` с записями раз в неделю "поработал над задачей"
+- Схемы не соответствуют реализации
+- Отсутствуют профессиональные диаграммы
+- Нет анализа производительности и безопасности
+- **Диаграммы Mermaid** используют цвета по умолчанию (неконтрастные, неподходящие)
+- **YAML заголовки** не содержат настройки цветов Mermaid
+
+---
+
+## АВТОМАТИЗАЦИЯ
+
+### Создание шаблонов файлов:
+```bash
+# Скрипт для создания структуры задачи с Quarto
+mkdir -p "info/sprint1/$1"
+cd "info/sprint1/$1"
+
+# Создание обязательных .qmd файлов из шаблонов с правильными цветами Mermaid
+cp ~/.task-templates/requirements.template.qmd requirements.qmd
+cp ~/.task-templates/current-stage.template.qmd current-stage.qmd
+cp ~/.task-templates/changelog.template.qmd changelog.qmd  
+cp ~/.task-templates/test-cases.template.qmd test-cases.qmd
+cp ~/.task-templates/architecture.template.qmd architecture.qmd
+cp ~/.task-templates/performance.template.qmd performance.qmd
+cp ~/.task-templates/security.template.qmd security.qmd
+cp ~/.task-templates/research.template.qmd research.qmd
+
+# Все шаблоны содержат правильные настройки цветов Mermaid:
+# - primaryColor: '#2E86AB'
+# - secondaryColor: '#A23B72' 
+# - tertiaryColor: '#F18F01'
+# - Правильные фоны и контрастность
+
+# Замена переменных в шаблонах
+sed -i "s/\[TASK_NAME\]/$1/g" *.qmd
+sed -i "s/\[DATE\]/$(date +'%Y-%m-%d')/g" *.qmd
+
+# Создание папок для дополнительных файлов
+mkdir -p specs design research deployment
+
+# Генерация Quarto проекта
+quarto create project . --type website
+```
+
+---
+
+## 🎯 MCP TASK ORCHESTRATOR: ИНТЕГРАЦИЯ С УПРАВЛЕНИЕМ ФАЙЛАМИ
+
+## 📋 Обзор системы MCP Task Orchestrator
+
+MCP Task Orchestrator - это мощная система управления задачами с иерархической структурой, которая **ПОЛНОСТЬЮ ИНТЕГРИРУЕТСЯ** с файловой структурой проекта:
+
+```text
+Projects (Проекты) → info/
+├── Features (Функции) → info/sprint1/, info/sprint2/
+    ├── Tasks (Задачи) → info/sprint1/001_task-name/
+        ├── Sections (Секции) → requirements.md, current-stage.md, etc.
+        ├── Subtasks (Подзадачи)
+        └── Dependencies (Зависимости)
+```
+
+## 🔧 ОБЯЗАТЕЛЬНАЯ ИНТЕГРАЦИЯ MCP-ИНСТРУМЕНТОВ
+
+### **ПРИОРИТЕТ #1: Создание задач через MCP Orchestrator**
+
+**🚨 КРИТИЧЕСКИ ВАЖНО**: Все задачи **ОБЯЗАТЕЛЬНО** создаются через MCP Task Orchestrator перед созданием папок и файлов!
+
+#### **Шаг 1: Создание задачи в оркестраторе**
+```javascript
+// ОБЯЗАТЕЛЬНО: Сначала создаем задачу в MCP
+const task = await mcp_task-orchestrator_create_task({
+  title: "001_task-auth-system",
+  summary: "Реализация системы авторизации с JWT токенами",
+  status: "pending",
+  priority: "high", 
+  complexity: 8,
+  templateIds: ["technical-approach-uuid", "testing-strategy-uuid"],
+  tags: "auth, jwt, security, api"
+})
+```
+
+#### **Шаг 2: Создание папки задачи**
+```bash
+# Создаем папку с правильным именем
+mkdir -p "info/sprint1/001_task-auth-system"
+```
+
+#### **Шаг 3: Создание секций через MCP**
+```javascript
+// Создаем все обязательные секции через MCP
+await mcp_task-orchestrator_bulk_create_sections({
+  sections: [
+    {
+      entityType: "TASK",
+      entityId: task.id,
+      title: "Requirements",
+      usageDescription: "Технические требования к системе авторизации",
+      content: "# ТЗ: Auth System\n\n## Краткое описание...",
+      contentFormat: "MARKDOWN",
+      ordinal: 0,
+      tags: "requirements, core"
+    },
+    {
+      entityType: "TASK",
+      entityId: task.id,
+      title: "Current Stage", 
+      usageDescription: "Текущее состояние разработки",
+      content: "# Состояние: Auth System\n\n## Статус: Создана",
+      contentFormat: "MARKDOWN",
+      ordinal: 1,
+      tags: "status, progress"
+    },
+    {
+      entityType: "TASK",
+      entityId: task.id,
+      title: "Test Cases",
+      usageDescription: "Тест-кейсы для проверки функциональности",
+      content: "# Тест-кейсы: Auth System\n\n## TC-001: Успешная авторизация...",
+      contentFormat: "MARKDOWN", 
+      ordinal: 2,
+      tags: "testing, validation"
+    },
+    {
+      entityType: "TASK",
+      entityId: task.id,
+      title: "Changelog",
+      usageDescription: "История изменений задачи",
+      content: "# История: Auth System\n\n## 2025-01-15 - Создание задачи",
+      contentFormat: "MARKDOWN",
+      ordinal: 3,
+      tags: "history, changes"
+    }
+  ]
+})
+```
+
+#### **Шаг 4: Синхронизация с файлами**
+```javascript
+// Получаем секции из MCP
+const sections = await mcp_task-orchestrator_get_sections({
+  entityType: "TASK",
+  entityId: task.id
+})
+
+// Записываем в файлы
+sections.data.sections.forEach(section => {
+  const filename = section.title.toLowerCase().replace(/\s+/g, '-') + '.md'
+  write(`info/sprint1/001_task-auth-system/${filename}`, section.content)
+})
+```
+
+## 🔄 ЕЖЕДНЕВНЫЙ WORKFLOW С MCP
+
+### **Утренний чек-лист:**
+1. **ОБЯЗАТЕЛЬНО**: `mcp_task-orchestrator_get_overview()` - обзор всех задач
+2. **ОБЯЗАТЕЛЬНО**: `mcp_task-orchestrator_search_tasks({status: "in_progress"})` - активные задачи
+3. **ОБЯЗАТЕЛЬНО**: Обновить статус текущей задачи
+
+### **В течение дня:**
+```javascript
+// Каждые 15-30 минут обновляем статус
+await mcp_task-orchestrator_update_task({
+  id: "task-uuid",
+  status: "in_progress"
+})
+
+// Обновляем секцию "Current Stage"
+await mcp_task-orchestrator_update_section_text({
+  id: "current-stage-section-uuid",
+  oldText: "## Статус: Создана",
+  newText: "## Статус: В работе (40%)\n\n## Что делаю сейчас:\n- Реализую компонент AuthForm\n- Настраиваю валидацию"
+})
+```
+
+### **Вечерний чек-лист:**
+1. **ОБЯЗАТЕЛЬНО**: Обновить `current-stage.md` через MCP
+2. **ОБЯЗАТЕЛЬНО**: Добавить записи в `changelog.md` через MCP
+3. **ОБЯЗАТЕЛЬНО**: Синхронизировать файлы с секциями MCP
+
+## 📊 МОНИТОРИНГ И ОТЧЕТНОСТЬ
+
+### **Еженедельный обзор:**
+```javascript
+// Получаем обзор всех задач
+const overview = await mcp_task-orchestrator_get_overview()
+
+// Анализируем прогресс
+const tasks = await mcp_task-orchestrator_search_tasks({
+  status: "in_progress",
+  sortBy: "modifiedAt",
+  sortDirection: "desc"
+})
+```
+
+### **Создание зависимостей:**
+```javascript
+// Создаем зависимости между задачами
+await mcp_task-orchestrator_create_dependency({
+  fromTaskId: "auth-api-task-uuid",
+  toTaskId: "auth-ui-task-uuid",
+  type: "BLOCKS"
+})
+```
+
+## 🎯 ИНТЕГРАЦИЯ С СУЩЕСТВУЮЩИМИ ПРАВИЛАМИ
+
+### **Соответствие файловой структуре:**
+
+| MCP Orchestrator | Файловая структура | Назначение |
+|------------------|-------------------|------------|
+| **Project** | `info/` | Общая организация проекта |
+| **Feature** | `info/sprint1/` | Группировка по спринтам |
+| **Task** | `info/sprint1/001_task-name/` | Папка конкретной задачи |
+| **Section** | `requirements.md`, `current-stage.md`, etc. | Файлы документации |
+
+### **Автоматическая синхронизация:**
+- **MCP → Файлы**: Секции MCP автоматически создают/обновляют файлы
+- **Файлы → MCP**: Изменения в файлах синхронизируются с секциями MCP
+- **Двусторонняя синхронизация**: Полная интеграция между системами
+
+## 🚀 ПРЕИМУЩЕСТВА ИНТЕГРАЦИИ
+
+### **1. Централизованное управление**
+- Все задачи в одном месте (MCP Orchestrator)
+- Автоматическая синхронизация с файловой системой
+- Отслеживание зависимостей и блокеров
+
+### **2. Структурированная документация**
+- Шаблоны для стандартизации (Technical Approach, Testing Strategy)
+- Автоматическое создание обязательных файлов
+- Версионирование и история изменений
+
+### **3. Интеграция с файловой системой**
+- Соответствие правилам проекта (папки `NNN_task-name`)
+- Автоматическое создание структуры папок
+- Синхронизация файлов и секций MCP
+
+### **4. Мониторинг прогресса**
+- Визуализация состояния всех задач
+- Отслеживание блокеров и зависимостей
+- Анализ производительности команды
+
+## 🔧 ПРАКТИЧЕСКИЕ ПРИМЕРЫ
+
+### **Создание новой задачи:**
+```javascript
+// 1. Создаем задачу в MCP
+const task = await mcp_task-orchestrator_create_task({
+  title: "002_task-user-profile",
+  summary: "Реализация профиля пользователя",
+  templateIds: ["technical-approach-uuid", "testing-strategy-uuid"]
+})
+
+// 2. Создаем папку
+mkdir -p "info/sprint1/002_task-user-profile"
+
+// 3. Создаем секции
+await mcp_task-orchestrator_bulk_create_sections({
+  sections: [
+    {
+      entityType: "TASK",
+      entityId: task.id,
+      title: "Requirements",
+      content: "# ТЗ: User Profile\n\n## Краткое описание...",
+      ordinal: 0
+    },
+    // ... другие секции
+  ]
+})
+
+// 4. Синхронизируем с файлами
+const sections = await mcp_task-orchestrator_get_sections({
+  entityType: "TASK", 
+  entityId: task.id
+})
+```
+
+### **Ежедневные обновления:**
+```javascript
+// Обновляем статус
+await mcp_task-orchestrator_update_task({
+  id: task.id,
+  status: "in_progress"
+})
+
+// Обновляем секцию
+await mcp_task-orchestrator_update_section_text({
+  id: "current-stage-section-uuid",
+  oldText: "## Статус: Создана",
+  newText: "## Статус: В работе (60%)\n\n## Прогресс:\n- ✅ Создан компонент ProfileForm\n- 🔄 Настраиваю валидацию\n- ⏳ Интеграция с API"
+})
+```
+
+## 🎯 ОБЯЗАТЕЛЬНЫЕ ЧЕКАПОЙНТЫ
+
+### **Перед началом работы:**
+- [ ] Задача создана в MCP Orchestrator
+- [ ] Папка задачи создана с правильным именем `NNN_task-name`
+- [ ] Все обязательные секции созданы через MCP
+- [ ] Файлы синхронизированы с секциями MCP
+
+### **В процессе работы:**
+- [ ] Статус задачи обновлен в MCP (каждые 15-30 минут)
+- [ ] Секция "Current Stage" актуализирована
+- [ ] Записи в "Changelog" добавлены
+- [ ] Файлы синхронизированы с MCP
+
+### **При завершении задачи:**
+- [ ] Статус изменен на "completed" в MCP
+- [ ] Все секции финализированы
+- [ ] **ОБЯЗАТЕЛЬНО**: Обновлены файлы спринта (tasks-list.md, sprint-overview.md, sprints-status.md)
+- [ ] **ОБЯЗАТЕЛЬНО**: Обновлен статус спринта в MCP Task Orchestrator
+- [ ] Файлы архивированы
+- [ ] Зависимости обновлены
+- [ ] Индекс документации обновлен (reindex_docs)
+
+---
+
+## 🧠 SEQUENTIAL THINKING И MARKDOWN-RULES-MCP: ИНТЕГРАЦИЯ В WORKFLOW
+
+### **ОБЯЗАТЕЛЬНОЕ ИСПОЛЬЗОВАНИЕ SEQUENTIAL THINKING**
+
+#### **Перед началом работы над задачей:**
+```markdown
+1. **ОБЯЗАТЕЛЬНО** используй sequential-thinking для анализа требований
+2. **Структурируй** проблему через пошаговое мышление
+3. **Декомпозируй** задачу на подзадачи
+4. **Оцени** риски и сложность
+5. **Выбери** оптимальный подход к решению
+```
+
+#### **Пример использования sequential-thinking:**
+```javascript
+// Анализ требований задачи
+await mcp_sequentialthinking_sequentialthinking({
+  thought: "Анализирую требования задачи 001_task-auth-system. Нужно создать систему авторизации с JWT токенами, валидацией и rate limiting.",
+  nextThoughtNeeded: true,
+  thoughtNumber: 1,
+  totalThoughts: 5
+})
+
+// Декомпозиция на подзадачи
+await mcp_sequentialthinking_sequentialthinking({
+  thought: "Декомпозирую задачу на подзадачи: 1) Создание API endpoints, 2) Реализация JWT логики, 3) Добавление валидации, 4) Настройка rate limiting, 5) Тестирование",
+  nextThoughtNeeded: true,
+  thoughtNumber: 2,
+  totalThoughts: 5
+})
+
+// Оценка рисков
+await mcp_sequentialthinking_sequentialthinking({
+  thought: "Основные риски: безопасность JWT токенов, производительность rate limiting, совместимость с существующей архитектурой",
+  nextThoughtNeeded: true,
+  thoughtNumber: 3,
+  totalThoughts: 5
+})
+
+// Выбор архитектурного решения
+await mcp_sequentialthinking_sequentialthinking({
+  thought: "Выбираю архитектуру: Express.js + JWT + Redis для rate limiting. Это обеспечит масштабируемость и безопасность.",
+  nextThoughtNeeded: true,
+  thoughtNumber: 4,
+  totalThoughts: 5
+})
+
+// Финальное решение
+await mcp_sequentialthinking_sequentialthinking({
+  thought: "Итоговый план: начать с создания базовых API endpoints, затем добавить JWT логику, валидацию и rate limiting. Тестировать каждый этап.",
+  nextThoughtNeeded: false,
+  thoughtNumber: 5,
+  totalThoughts: 5
+})
+```
+
+### **ОБЯЗАТЕЛЬНОЕ ИСПОЛЬЗОВАНИЕ MARKDOWN-RULES-MCP**
+
+#### **Перед началом каждого действия:**
+```markdown
+1. **ОБЯЗАТЕЛЬНО** используй list_indexed_docs для проверки индекса
+2. **ОБЯЗАТЕЛЬНО** используй get_relevant_docs для получения контекста
+3. **Получи** релевантные документы по теме задачи
+4. **Изучи** существующие решения и паттерны
+5. **Найди** связанные задачи и зависимости
+```
+
+#### **После каждого изменения:**
+```markdown
+1. **ОБЯЗАТЕЛЬНО** используй reindex_docs для обновления индекса
+2. **СРАЗУ ПОСЛЕ** каждого изменения документации
+3. **СРАЗУ ПОСЛЕ** добавления новых файлов
+4. **СРАЗУ ПОСЛЕ** изменения структуры проекта
+```
+
+#### **Пример использования markdown-rules-mcp:**
+```javascript
+// ПЕРЕД началом работы - проверка индекса
+const indexedDocs = await mcp_markdown-rules-mcp_list_indexed_docs("check_status")
+
+// ПЕРЕД началом работы - получение контекста
+const relevantDocs = await mcp_markdown-rules-mcp_get_relevant_docs({
+  attachedFiles: ['info/sprint1/001_task-auth-system/requirements.md'],
+  projectDocs: ['docs/ARCHITECTURE.md', 'docs/SECURITY.md']
+})
+
+// ПОСЛЕ каждого изменения - переиндексация
+await mcp_markdown-rules-mcp_reindex_docs("update_after_changes")
+```
+
+### **ИНТЕГРИРОВАННЫЙ WORKFLOW С MCP ИНСТРУМЕНТАМИ**
+
+#### **Этап 1: Инициализация задачи**
+```markdown
+1. **Sequential Thinking**: Анализ требований и декомпозиция
+2. **Markdown Rules**: list_indexed_docs + get_relevant_docs
+3. **Task Orchestrator**: Создание задачи в MCP
+4. **Файловая система**: Создание структуры папки задачи
+5. **Markdown Rules**: reindex_docs после создания файлов
+```
+
+#### **Этап 2: Работа над задачей**
+```markdown
+1. **Markdown Rules**: list_indexed_docs + get_relevant_docs перед каждым этапом
+2. **Sequential Thinking**: Анализ проблем и выбор решений
+3. **Файловая система**: Обновление current-stage.md
+4. **Task Orchestrator**: Обновление статуса задачи
+5. **Markdown Rules**: reindex_docs после каждого изменения
+```
+
+#### **Этап 3: Завершение задачи**
+```markdown
+1. **Sequential Thinking**: Финальный анализ и проверка
+2. **Markdown Rules**: list_indexed_docs + get_relevant_docs для финальной проверки
+3. **Markdown Rules**: reindex_docs для финальной переиндексации
+4. **Task Orchestrator**: Закрытие задачи
+5. **Файловая система**: Архивирование документации
+```
+
+### **ПРАКТИЧЕСКИЕ ПРИМЕРЫ ИНТЕГРАЦИИ**
+
+#### **Пример 1: Создание новой задачи**
+```bash
+# 1. Sequential Thinking - анализ требований
+mcp_sequentialthinking_sequentialthinking --analyze-requirements
+
+# 2. Task Orchestrator - создание задачи
+mcp_task-orchestrator_create_task --title="002_task-user-profile" --summary="Реализация профиля пользователя"
+
+# 3. Markdown Rules - получение контекста
+mcp_markdown-rules-mcp_get_relevant_docs --attachedFiles="info/sprint1/002_task-user-profile/requirements.md"
+
+# 4. Файловая система - создание структуры
+mkdir -p "info/sprint1/002_task-user-profile"
+touch requirements.md current-stage.md changelog.md test-cases.md
+
+# 5. Markdown Rules - переиндексация
+mcp_markdown-rules-mcp_reindex_docs
+```
+
+#### **Пример 2: Ежедневная работа**
+```bash
+# Утром: получение контекста
+mcp_markdown-rules-mcp_get_relevant_docs --attachedFiles="info/sprint1/001_task-auth-system/current-stage.md"
+
+# В процессе работы: анализ проблем
+mcp_sequentialthinking_sequentialthinking --analyze-problem --context="JWT token validation issue"
+
+# После изменений: обновление индексов
+mcp_markdown-rules-mcp_reindex_docs
+
+# Вечером: синхронизация статусов
+mcp_task-orchestrator_update_task --id="task-uuid" --status="in_progress"
+```
+
+#### **Пример 3: Решение сложной проблемы**
+```bash
+# 1. Sequential Thinking - структурированный анализ
+mcp_sequentialthinking_sequentialthinking --thought="Проблема: JWT токены не валидируются корректно" --nextThoughtNeeded=true
+
+# 2. Markdown Rules - поиск решений
+mcp_markdown-rules-mcp_get_relevant_docs --attachedFiles="docs/SECURITY.md" --projectDocs=["docs/JWT_GUIDE.md"]
+
+# 3. Sequential Thinking - выбор решения
+mcp_sequentialthinking_sequentialthinking --thought="Решение: использовать библиотеку jsonwebtoken с правильной конфигурацией" --nextThoughtNeeded=false
+
+# 4. Реализация решения
+# ... код ...
+
+# 5. Markdown Rules - обновление документации
+mcp_markdown-rules-mcp_reindex_docs
+```
+
+### **ОБЯЗАТЕЛЬНЫЕ ЧЕКАПОЙНТЫ**
+
+#### **Перед началом работы:**
+- [ ] Sequential Thinking выполнен для анализа требований
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs
+- [ ] Task Orchestrator создана задача
+- [ ] Файловая структура создана
+- [ ] Markdown Rules: reindex_docs после создания файлов
+
+#### **В процессе работы:**
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs перед каждым этапом
+- [ ] Sequential Thinking используется для решения проблем
+- [ ] Task Orchestrator синхронизируется каждые 15-30 минут
+- [ ] Файлы задачи обновляются
+- [ ] Markdown Rules: reindex_docs после каждого изменения
+
+#### **При завершении:**
+- [ ] Sequential Thinking выполнен финальный анализ
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs для финальной проверки
+- [ ] Markdown Rules: reindex_docs для финальной переиндексации
+- [ ] Task Orchestrator задача закрыта
+- [ ] **ОБЯЗАТЕЛЬНО**: Обновлены файлы спринта и статусы
+- [ ] Файлы архивированы
+- [ ] Документация актуализирована
+
+## 🎯 ОБНОВЛЕНИЕ ФАЙЛОВ СПРИНТА ПОСЛЕ ЗАВЕРШЕНИЯ ЗАДАЧИ
+
+### **🚨 КРИТИЧЕСКИ ВАЖНО: ОБЯЗАТЕЛЬНОЕ ОБНОВЛЕНИЕ ПОСЛЕ ПОДТВЕРЖДЕНИЯ УСПЕШНОСТИ**
+
+После подтверждения успешного завершения задачи **ОБЯЗАТЕЛЬНО** обновляются следующие файлы и статусы:
+
+#### **1. ФАЙЛЫ СПРИНТА (ОБЯЗАТЕЛЬНО)**
+
+##### **`info/sprint1/tasks-list.md` - СПИСОК ЗАДАЧ СПРИНТА**
+**Когда обновлять**: Сразу после подтверждения успешности задачи
+**Что обновлять**:
+```markdown
+## Задачи спринта 1
+
+### ✅ 001_task-auth-system - ЗАВЕРШЕНА (100%)
+- **Статус**: ✅ Готова
+- **Готовность**: 100%
+- **Дата завершения**: 2025-01-15
+- **Результат**: Система авторизации с JWT токенами реализована и протестирована
+
+### 🔄 002_task-user-profile - В РАБОТЕ (60%)
+- **Статус**: 🔄 В работе
+- **Готовность**: 60%
+- **Следующий шаг**: Интеграция с API
+```
+
+##### **`info/sprint1/sprint-overview.md` - ОБЗОР СПРИНТА**
+**Когда обновлять**: После обновления tasks-list.md
+**Что обновлять**:
+```markdown
+# Обзор спринта 1
+
+## Общий прогресс: 40% (2 из 5 задач завершены)
+
+### Завершенные задачи:
+- ✅ 001_task-auth-system (100%)
+- ✅ 003_task-improve-test-coverage (100%)
+
+### В работе:
+- 🔄 002_task-user-profile (60%)
+- 🔄 004_task-integrate-mcp-markdown (30%)
+
+### Ожидают:
+- ⏳ 005_task-gitlab-runner-setup (0%)
+
+## Статус спринта: 🟡 В РАБОТЕ
+**Следующий приоритет**: Завершение 002_task-user-profile
+```
+
+##### **`info/sprints-status.md` - ОБЩИЙ СТАТУС ВСЕХ СПРИНТОВ**
+**Когда обновлять**: После обновления sprint-overview.md
+**Что обновлять**:
+```markdown
+# Статус всех спринтов
+
+## Sprint 1: 🟡 В РАБОТЕ (40% готовности)
+- **Начало**: 2025-01-10
+- **Планируемое завершение**: 2025-01-25
+- **Завершено задач**: 2 из 5
+- **Блокеры**: Нет
+- **Следующий приоритет**: 002_task-user-profile
+
+## Sprint 2: ⏳ ПЛАНИРУЕТСЯ
+- **Начало**: 2025-01-26
+- **Статус**: Ожидает завершения Sprint 1
+```
+
+#### **2. MCP TASK ORCHESTRATOR (ОБЯЗАТЕЛЬНО)**
+
+##### **Обновление статуса задачи**
+```javascript
+// ОБЯЗАТЕЛЬНО: Обновить статус задачи на "completed"
+await mcp_task-orchestrator_update_task({
+  id: "task-uuid",
+  status: "completed",
+  priority: "completed"
+})
+
+// ОБЯЗАТЕЛЬНО: Обновить секцию "Current Stage"
+await mcp_task-orchestrator_update_section_text({
+  id: "current-stage-section-uuid",
+  oldText: "## Статус: В работе (90%)",
+  newText: "## Статус: ✅ ЗАВЕРШЕНА (100%)\n\n## Результат:\n- Все требования выполнены\n- Тесты проходят\n- Документация актуализирована\n- Готова к деплою"
+})
+```
+
+##### **Проверка статуса спринта/фичи**
+```javascript
+// ОБЯЗАТЕЛЬНО: Проверить статус спринта
+const sprintOverview = await mcp_task-orchestrator_get_overview()
+
+// Если все задачи спринта завершены - обновить статус спринта
+const sprintTasks = await mcp_task-orchestrator_search_tasks({
+  featureId: "sprint1-feature-uuid"
+})
+
+const allCompleted = sprintTasks.data.items.every(task => task.status === "completed")
+
+if (allCompleted) {
+  await mcp_task-orchestrator_update_feature({
+    id: "sprint1-feature-uuid",
+    status: "completed"
+  })
+}
+```
+
+#### **3. ДОКУМЕНТАЦИЯ ПРОЕКТА (ОБЯЗАТЕЛЬНО)**
+
+##### **Обновление общей документации**
+```markdown
+# Обновить docs/ARCHITECTURE.md если изменилась архитектура
+# Обновить docs/SECURITY.md если изменились требования безопасности
+# Обновить docs/DEPLOYMENT.md если изменились процедуры деплоя
+# Обновить docs/README.md если изменилась информация о проекте
+# Обновить docs/TESTING.md если изменилось поведение или добавились кейсы и нужно дополнительное написание тестов - в целом там по тестам инфа должна быть и нужно описание тестов
+```
+
+#### **4. ПОРЯДОК ОБНОВЛЕНИЯ (КРИТИЧЕСКИ ВАЖНО)**
+
+```markdown
+1. **ПОДТВЕРЖДЕНИЕ УСПЕШНОСТИ** - пользователь подтверждает готовность
+2. **MCP Task Orchestrator** - обновить статус задачи на "completed"
+3. **Файлы задачи** - обновить current-stage.md с финальным статусом
+4. **tasks-list.md** - обновить статус и процент готовности
+5. **sprint-overview.md** - пересчитать общий прогресс спринта
+6. **sprints-status.md** - обновить статус спринта
+7. **Архивирование** - переместить файлы задачи в архив
+8. **MCP Markdown Rules** - reindex_docs для обновления индекса
+9. **Финальная проверка** - убедиться что все файлы актуальны
+```
+
+#### **5. АВТОМАТИЗАЦИЯ ОБНОВЛЕНИЯ СПРИНТА**
+
+##### **Скрипт завершения задачи:**
+```bash
+#!/bin/bash
+# complete-task-workflow.sh
+
+TASK_ID="$1"
+TASK_NUMBER="$2"
+TASK_NAME="$3"
+
+echo "🎯 Завершение задачи $TASK_NUMBER_$TASK_NAME..."
+
+# 1. Обновление MCP Task Orchestrator
+echo "📋 Обновление статуса в Task Orchestrator..."
+mcp_task-orchestrator_update_task --id="$TASK_ID" --status="completed"
+
+# 2. Обновление файлов спринта
+echo "📝 Обновление tasks-list.md..."
+# Обновить статус задачи в tasks-list.md
+
+echo "📊 Обновление sprint-overview.md..."
+# Пересчитать общий прогресс спринта
+
+echo "📈 Обновление sprints-status.md..."
+# Обновить статус спринта
+
+# 3. Архивирование
+echo "📦 Архивирование файлов задачи..."
+mkdir -p "info/archive/sprint1/$TASK_NUMBER_$TASK_NAME"
+cp -r "info/sprint1/$TASK_NUMBER_$TASK_NAME/*" "info/archive/sprint1/$TASK_NUMBER_$TASK_NAME/"
+
+# 4. Переиндексация
+echo "📚 Обновление индекса документации..."
+mcp_markdown-rules-mcp_reindex_docs
+
+echo "✅ Задача завершена и спринт обновлен!"
+```
+
+#### **6. ПРОВЕРКИ АКТУАЛЬНОСТИ**
+
+##### **После обновления ОБЯЗАТЕЛЬНО проверить:**
+- [ ] Статус задачи в MCP Task Orchestrator = "completed"
+- [ ] tasks-list.md содержит актуальный статус задачи
+- [ ] sprint-overview.md содержит правильный процент готовности
+- [ ] sprints-status.md отражает текущее состояние спринта
+- [ ] Файлы задачи заархивированы
+- [ ] Индекс документации обновлен
+- [ ] Нет противоречий между файлами
+
+##### **Команды проверки:**
+```bash
+# Проверка статуса в MCP
+mcp_task-orchestrator_get_overview
+
+# Проверка актуальности файлов
+grep -r "001_task-auth-system" info/sprint1/
+grep -r "ЗАВЕРШЕНА" info/sprint1/tasks-list.md
+
+# Проверка индекса
+mcp_markdown-rules-mcp_list_indexed_docs
+```
+
+---
+
+### **АВТОМАТИЗАЦИЯ WORKFLOW**
+
+#### **Скрипт ежедневной синхронизации:**
+```bash
+#!/bin/bash
+# daily-mcp-sync.sh
+
+echo "🧠 Sequential Thinking анализ..."
+mcp_sequentialthinking_sequentialthinking --daily-analysis
+
+echo "📚 Markdown Rules проверка индекса..."
+mcp_markdown-rules-mcp_list_indexed_docs
+
+echo "📚 Markdown Rules получение контекста..."
+mcp_markdown-rules-mcp_get_relevant_docs --all-tasks
+
+echo "📚 Markdown Rules переиндексация..."
+mcp_markdown-rules-mcp_reindex_docs
+
+echo "📋 Task Orchestrator обновление..."
+mcp_task-orchestrator_get_overview
+mcp_task-orchestrator_search_tasks --status="in_progress"
+
+echo "✅ Синхронизация завершена!"
+```
+
+#### **Скрипт создания новой задачи:**
+```bash
+#!/bin/bash
+# create-task-workflow.sh
+
+TASK_NAME="$1"
+TASK_NUMBER="$2"
+
+echo "🧠 Анализ требований через Sequential Thinking..."
+mcp_sequentialthinking_sequentialthinking --analyze-requirements --task="$TASK_NAME"
+
+echo "📚 Markdown Rules проверка индекса..."
+mcp_markdown-rules-mcp_list_indexed_docs
+
+echo "📋 Создание задачи в Task Orchestrator..."
+mcp_task-orchestrator_create_task --title="$TASK_NUMBER_$TASK_NAME"
+
+echo "📁 Создание файловой структуры..."
+mkdir -p "info/sprint1/$TASK_NUMBER_$TASK_NAME"
+touch requirements.md current-stage.md changelog.md test-cases.md
+
+echo "📚 Markdown Rules получение контекста..."
+mcp_markdown-rules-mcp_get_relevant_docs --attachedFiles="info/sprint1/$TASK_NUMBER_$TASK_NAME/requirements.md"
+
+echo "📚 Markdown Rules переиндексация..."
+mcp_markdown-rules-mcp_reindex_docs
+
+echo "✅ Задача создана и настроена!"
+```
+
+#### **Скрипт завершения задачи:**
+```bash
+#!/bin/bash
+# complete-task-workflow.sh
+
+TASK_ID="$1"
+TASK_NUMBER="$2"
+TASK_NAME="$3"
+
+echo "🎯 Завершение задачи $TASK_NUMBER_$TASK_NAME..."
+
+# 1. Sequential Thinking - финальный анализ
+echo "🧠 Финальный анализ через Sequential Thinking..."
+mcp_sequentialthinking_sequentialthinking --final-analysis --task="$TASK_NAME"
+
+# 2. Markdown Rules - получение контекста
+echo "📚 Получение контекста через Markdown Rules..."
+mcp_markdown-rules-mcp_get_relevant_docs --attachedFiles="info/sprint1/$TASK_NUMBER_$TASK_NAME/current-stage.md"
+
+# 3. Task Orchestrator - обновление статуса
+echo "📋 Обновление статуса в Task Orchestrator..."
+mcp_task-orchestrator_update_task --id="$TASK_ID" --status="completed"
+
+# 4. Обновление файлов спринта
+echo "📝 Обновление tasks-list.md..."
+# Обновить статус задачи в tasks-list.md
+
+echo "📊 Обновление sprint-overview.md..."
+# Пересчитать общий прогресс спринта
+
+echo "📈 Обновление sprints-status.md..."
+# Обновить статус спринта
+
+# 5. Архивирование
+echo "📦 Архивирование файлов задачи..."
+mkdir -p "info/archive/sprint1/$TASK_NUMBER_$TASK_NAME"
+cp -r "info/sprint1/$TASK_NUMBER_$TASK_NAME/*" "info/archive/sprint1/$TASK_NUMBER_$TASK_NAME/"
+
+# 6. Markdown Rules - переиндексация
+echo "📚 Обновление индекса документации..."
+mcp_markdown-rules-mcp_reindex_docs
+
+echo "✅ Задача завершена и спринт обновлен!"
+```
+
+---
+
+## 🔍 PERPLEXITY MCP: ИНТЕГРАЦИЯ ИССЛЕДОВАНИЙ
+
+### **ОБЯЗАТЕЛЬНОЕ ИСПОЛЬЗОВАНИЕ PERPLEXITY MCP**
+
+Perplexity MCP интегрируется как **четвертый обязательный MCP инструмент** для получения актуальной информации, глубоких исследований и анализа проблем в реальном времени.
+
+#### **Три метода Perplexity MCP:**
+
+| Метод | Назначение | Когда использовать | Результат |
+|-------|------------|-------------------|-----------|
+| **`perplexity_ask`** | Быстрые ответы | Технические вопросы, обзоры | Краткие, структурированные ответы |
+| **`perplexity_research`** | Глубокое исследование | Изучение технологий, анализ трендов | Академические отчеты 10-20 страниц |
+| **`perplexity_reason`** | Структурированное рассуждение | Анализ проблем, поиск решений | Технические рекомендации |
+
+#### **Перед началом работы над задачей:**
+```markdown
+1. **ОБЯЗАТЕЛЬНО** используй perplexity_research для изучения технологий
+2. **ОБЯЗАТЕЛЬНО** используй perplexity_reason для анализа решений
+3. **ОБЯЗАТЕЛЬНО** используй perplexity_ask для быстрых ответов на вопросы
+4. **Структурируй** исследования через пошаговое мышление
+5. **Сохраняй** все исследования в файлы задач
+```
+
+### **НОВЫЕ ФАЙЛЫ ДЛЯ ИССЛЕДОВАНИЙ**
+
+#### **Обязательные файлы исследований:**
+
+##### `research.md` - ОСНОВНОЙ ФАЙЛ ИССЛЕДОВАНИЙ
+**Когда создавать**: Самым первым, до любого кода.
+**Цель**: Хранить все исследования Perplexity MCP по задаче.
+
+```markdown
+# Исследования: [Название задачи]
+
+## 🔍 Исследование технологии
+**Дата**: YYYY-MM-DD
+**Метод**: Perplexity Research
+**Запрос**: "Comprehensive analysis of [technology] for 2025"
+
+### Результат исследования:
+[Полный текст исследования от Perplexity]
+
+### Ключевые выводы:
+- [Вывод 1]
+- [Вывод 2]
+- [Вывод 3]
+
+### Применение в задаче:
+[Как применить результаты в конкретной задаче]
+
+## 🧠 Анализ решений
+**Дата**: YYYY-MM-DD
+**Метод**: Perplexity Reason
+**Запрос**: "Analyze best approach for [specific requirement]"
+
+### Анализ:
+[Результат анализа]
+
+### Рекомендации:
+- [Рекомендация 1]
+- [Рекомендация 2]
+
+## ❓ Быстрые ответы
+**Дата**: YYYY-MM-DD
+**Метод**: Perplexity Ask
+**Запрос**: "What are best practices for [technology]?"
+
+### Ответ:
+[Краткий ответ]
+
+### Применение:
+[Как использовать в задаче]
+```
+
+##### `perplexity-archive.md` - АРХИВ ВСЕХ ЗАПРОСОВ
+**Когда создавать**: Автоматически при каждом запросе к Perplexity.
+**Цель**: Полный архив всех исследований для будущего использования.
+
+```markdown
+# Архив Perplexity MCP: [Название задачи]
+
+## 2025-01-15 14:30 - Research: React Server Components
+**Метод**: perplexity_research
+**Запрос**: "Comprehensive analysis of React Server Components for 2025"
+**Результат**: [Ссылка на полный ответ]
+
+## 2025-01-15 15:45 - Reason: E-commerce Performance
+**Метод**: perplexity_reason  
+**Запрос**: "Analyze performance implications of RSC in e-commerce"
+**Результат**: [Ссылка на полный ответ]
+
+## 2025-01-15 16:20 - Ask: Testing Best Practices
+**Метод**: perplexity_ask
+**Запрос**: "React testing best practices 2025"
+**Результат**: [Ссылка на полный ответ]
+```
+
+### **ИНТЕГРИРОВАННЫЙ WORKFLOW С PERPLEXITY**
+
+#### **Этап 1: Инициализация задачи (ОБНОВЛЕННЫЙ)**
+```markdown
+1. **Sequential Thinking**: Анализ требований и декомпозиция
+2. **Perplexity Research**: Глубокое исследование технологий
+3. **Markdown Rules**: list_indexed_docs + get_relevant_docs
+4. **Task Orchestrator**: Создание задачи в MCP
+5. **Файловая система**: Создание структуры папки задачи
+6. **Perplexity Archive**: Сохранение исследований
+7. **Markdown Rules**: reindex_docs после создания файлов
+```
+
+#### **Этап 2: Работа над задачей (ОБНОВЛЕННЫЙ)**
+```markdown
+1. **Markdown Rules**: list_indexed_docs + get_relevant_docs перед каждым этапом
+2. **Perplexity Ask**: Быстрые ответы на технические вопросы
+3. **Sequential Thinking**: Анализ проблем и выбор решений
+4. **Perplexity Reason**: Анализ сложных проблем
+5. **Файловая система**: Обновление current-stage.md
+6. **Task Orchestrator**: Обновление статуса задачи
+7. **Perplexity Archive**: Сохранение новых исследований
+8. **Markdown Rules**: reindex_docs после каждого изменения
+```
+
+#### **Этап 3: Завершение задачи (ОБНОВЛЕННЫЙ)**
+```markdown
+1. **Sequential Thinking**: Финальный анализ и проверка
+2. **Perplexity Research**: Финальное исследование лучших практик
+3. **Markdown Rules**: list_indexed_docs + get_relevant_docs для финальной проверки
+4. **Markdown Rules**: reindex_docs для финальной переиндексации
+5. **Task Orchestrator**: Закрытие задачи
+6. **Файловая система**: Архивирование документации
+7. **Perplexity Archive**: Финальное архивирование исследований
+```
+
+### **АВТОМАТИЗАЦИЯ ИССЛЕДОВАНИЙ**
+
+#### **Скрипт автоматического сохранения:**
+```bash
+#!/bin/bash
+# save-perplexity-research.sh
+
+TASK_NAME="$1"
+RESEARCH_TYPE="$2"  # research, reason, ask
+QUERY="$3"
+RESULT="$4"
+
+echo "💾 Сохранение исследования Perplexity..."
+
+# 1. Сохранение в research.md
+echo "## $(date '+%Y-%m-%d %H:%M') - $RESEARCH_TYPE: $QUERY" >> "info/sprint1/$TASK_NAME/research.md"
+echo "**Метод**: perplexity_$RESEARCH_TYPE" >> "info/sprint1/$TASK_NAME/research.md"
+echo "**Запрос**: \"$QUERY\"" >> "info/sprint1/$TASK_NAME/research.md"
+echo "" >> "info/sprint1/$TASK_NAME/research.md"
+echo "### Результат:" >> "info/sprint1/$TASK_NAME/research.md"
+echo "$RESULT" >> "info/sprint1/$TASK_NAME/research.md"
+echo "" >> "info/sprint1/$TASK_NAME/research.md"
+
+# 2. Сохранение в архив
+echo "## $(date '+%Y-%m-%d %H:%M') - $RESEARCH_TYPE: $QUERY" >> "info/sprint1/$TASK_NAME/perplexity-archive.md"
+echo "**Метод**: perplexity_$RESEARCH_TYPE" >> "info/sprint1/$TASK_NAME/perplexity-archive.md"
+echo "**Запрос**: \"$QUERY\"" >> "info/sprint1/$TASK_NAME/perplexity-archive.md"
+echo "**Результат**: [См. research.md]" >> "info/sprint1/$TASK_NAME/perplexity-archive.md"
+echo "" >> "info/sprint1/$TASK_NAME/perplexity-archive.md"
+
+# 3. Обновление индекса
+mcp_markdown-rules-mcp_reindex_docs
+
+echo "✅ Исследование сохранено!"
+```
+
+### **ИНТЕГРАЦИЯ С TASK ORCHESTRATOR**
+
+#### **Автоматическое создание секций исследований:**
+```javascript
+// Создание секций исследований при создании задачи
+await mcp_task-orchestrator_bulk_create_sections({
+  sections: [
+    // ... существующие секции ...
+    {
+      entityType: "TASK",
+      entityId: task.id,
+      title: "Research",
+      usageDescription: "Исследования Perplexity MCP по технологии и решениям",
+      content: "# Исследования: [Название задачи]\n\n## 🔍 Исследования будут добавлены здесь...",
+      contentFormat: "MARKDOWN",
+      ordinal: 4,
+      tags: "research, perplexity, technology"
+    },
+    {
+      entityType: "TASK", 
+      entityId: task.id,
+      title: "Perplexity Archive",
+      usageDescription: "Архив всех запросов к Perplexity MCP",
+      content: "# Архив Perplexity MCP: [Название задачи]\n\n## Запросы будут добавлены здесь...",
+      contentFormat: "MARKDOWN",
+      ordinal: 5,
+      tags: "archive, perplexity, history"
+    }
+  ]
+})
+```
+
+### **ОБЯЗАТЕЛЬНЫЕ ЧЕКАПОЙНТЫ PERPLEXITY**
+
+#### **Перед началом работы:**
+- [ ] Sequential Thinking выполнен для анализа требований
+- [ ] **ОБЯЗАТЕЛЬНО**: Perplexity Research проведен для изучения технологий
+- [ ] **ОБЯЗАТЕЛЬНО**: Perplexity Reason выполнен для анализа решений
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs
+- [ ] Task Orchestrator создана задача с секциями исследований
+- [ ] Файловая структура создана с research.md и perplexity-archive.md
+- [ ] Markdown Rules: reindex_docs после создания файлов
+
+#### **В процессе работы:**
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs перед каждым этапом
+- [ ] **ОБЯЗАТЕЛЬНО**: Perplexity Ask используется для быстрых ответов
+- [ ] **ОБЯЗАТЕЛЬНО**: Perplexity Reason используется при возникновении проблем
+- [ ] Sequential Thinking используется для решения проблем
+- [ ] Task Orchestrator синхронизируется каждые 15-30 минут
+- [ ] **ОБЯЗАТЕЛЬНО**: Все исследования Perplexity сохраняются в файлы
+- [ ] Файлы задачи обновляются
+- [ ] Markdown Rules: reindex_docs после каждого изменения
+
+#### **При завершении:**
+- [ ] Sequential Thinking выполнен финальный анализ
+- [ ] **ОБЯЗАТЕЛЬНО**: Perplexity Research проведен для финальных лучших практик
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs для финальной проверки
+- [ ] Markdown Rules: reindex_docs для финальной переиндексации
+- [ ] Task Orchestrator задача закрыта
+- [ ] **ОБЯЗАТЕЛЬНО**: Обновлены файлы спринта и статусы
+- [ ] **ОБЯЗАТЕЛЬНО**: Архив Perplexity исследований завершен
+- [ ] Файлы архивированы
+- [ ] Документация актуализирована
+
+### **ПРАКТИЧЕСКИЕ ПРИМЕРЫ ИНТЕГРАЦИИ PERPLEXITY**
+
+#### **Пример 1: Создание задачи с исследованиями**
+```bash
+# 1. Sequential Thinking - анализ требований
+mcp_sequentialthinking_sequentialthinking --analyze-requirements --task="auth-system"
+
+# 2. Perplexity Research - изучение технологий
+mcp_perplexity-ask_perplexity_research --query="Comprehensive analysis of JWT authentication best practices for 2025"
+
+# 3. Perplexity Reason - анализ решений
+mcp_perplexity-ask_perplexity_reason --query="Analyze best approach for implementing JWT authentication in React application"
+
+# 4. Task Orchestrator - создание задачи
+mcp_task-orchestrator_create_task --title="001_task-auth-system" --summary="JWT authentication system"
+
+# 5. Создание файлов исследований
+touch info/sprint1/001_task-auth-system/research.md
+touch info/sprint1/001_task-auth-system/perplexity-archive.md
+
+# 6. Сохранение исследований
+save-perplexity-research.sh "001_task-auth-system" "research" "JWT best practices" "$RESEARCH_RESULT"
+save-perplexity-research.sh "001_task-auth-system" "reason" "JWT implementation" "$REASON_RESULT"
+
+# 7. Markdown Rules - переиндексация
+mcp_markdown-rules-mcp_reindex_docs
+```
+
+#### **Пример 2: Решение проблемы в процессе работы**
+```bash
+# 1. Обнаружена проблема с JWT токенами
+echo "Проблема: JWT токены не валидируются корректно" >> current-stage.md
+
+# 2. Perplexity Reason - анализ проблемы
+mcp_perplexity-ask_perplexity_reason --query="JWT token validation issues in React applications, common causes and solutions"
+
+# 3. Сохранение анализа
+save-perplexity-research.sh "001_task-auth-system" "reason" "JWT validation issues" "$ANALYSIS_RESULT"
+
+# 4. Sequential Thinking - выбор решения
+mcp_sequentialthinking_sequentialthinking --thought="Анализ решения проблемы JWT валидации" --nextThoughtNeeded=false
+
+# 5. Реализация решения
+# ... код ...
+
+# 6. Обновление документации
+mcp_markdown-rules-mcp_reindex_docs
+```
+
+#### **Пример 3: Ежедневная работа с исследованиями**
+```bash
+# Утром: получение контекста
+mcp_markdown-rules-mcp_get_relevant_docs --attachedFiles="info/sprint1/001_task-auth-system/current-stage.md"
+
+# В процессе работы: быстрые ответы
+mcp_perplexity-ask_perplexity_ask --query="React authentication best practices 2025"
+
+# При проблемах: анализ решений
+mcp_perplexity-ask_perplexity_reason --query="React authentication security vulnerabilities and prevention"
+
+# После исследований: сохранение результатов
+save-perplexity-research.sh "001_task-auth-system" "ask" "React auth best practices" "$ASK_RESULT"
+save-perplexity-research.sh "001_task-auth-system" "reason" "React auth security" "$REASON_RESULT"
+
+# Вечером: синхронизация статусов
+mcp_task-orchestrator_update_task --id="task-uuid" --status="in_progress"
+mcp_markdown-rules-mcp_reindex_docs
+```
+
+---
+
+## 📄 MARKITDOWN MCP: ИНТЕГРАЦИЯ КОНВЕРТАЦИИ ФАЙЛОВ
+
+### **ОБЯЗАТЕЛЬНОЕ ИСПОЛЬЗОВАНИЕ MARKITDOWN MCP**
+
+MarkItDown MCP интегрируется как **пятый обязательный MCP инструмент** для автоматической конвертации файлов различных форматов в Markdown, обеспечивая единообразную обработку документов в проекте.
+
+#### **Особенности MarkItDown MCP:**
+- **Поддерживаемые форматы**: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, HTML, TXT, CSV, RTF, EPUB, EML, MSG, изображения
+- **Формат URI**: Работает только с `data:` URI (base64-encoded содержимое)
+- **Ограничения**: Не поддерживает прямые файловые пути Windows
+- **Результат**: Конвертированное содержимое в Markdown формате
+
+#### **Перед началом работы с файлами:**
+```markdown
+1. **ОБЯЗАТЕЛЬНО** используй MarkItDown для конвертации внешних документов
+2. **ОБЯЗАТЕЛЬНО** конвертируй все не-Markdown файлы в Markdown
+3. **ОБЯЗАТЕЛЬНО** сохраняй оригинальные файлы и конвертированные версии
+4. **Структурируй** конвертированные файлы в папках задач
+5. **Индексируй** конвертированные файлы через Markdown Rules MCP
+```
+
+### **ПРАВИЛЬНЫЕ ФОРМАТЫ URI ДЛЯ MARKITDOWN**
+
+#### **❌ НЕПРАВИЛЬНО - не работают:**
+```javascript
+// Абсолютные пути Windows
+mcp_markitdown_convert_to_markdown({
+  uri: "file://C:/git/azhukov/file-converter/README.md"
+})
+
+// Относительные пути
+mcp_markitdown_convert_to_markdown({
+  uri: "file://./README.md"
+})
+
+// Пути без localhost
+mcp_markitdown_convert_to_markdown({
+  uri: "file:///workspace/README.md"
+})
+```
+
+#### **✅ ПРАВИЛЬНО - работают:**
+```javascript
+// Data URI с base64 содержимым
+mcp_markitdown_convert_to_markdown({
+  uri: "data:text/plain;base64,SGVsbG8gV29ybGQ="
+})
+
+// Data URI с MIME типом
+mcp_markitdown_convert_to_markdown({
+  uri: "data:text/markdown;base64,IyBIZWxsbyBXb3JsZA=="
+})
+
+// Data URI для HTML
+mcp_markitdown_convert_to_markdown({
+  uri: "data:text/html;base64,PGgxPkhlbGxvPC9oMT4="
+})
+```
+
+### **НОВЫЕ ФАЙЛЫ ДЛЯ КОНВЕРТАЦИИ**
+
+#### **Обязательные файлы конвертации:**
+
+##### `converted-files/` - ПАПКА КОНВЕРТИРОВАННЫХ ФАЙЛОВ
+**Когда создавать**: При получении файлов не в Markdown формате.
+**Структура**:
+```text
+info/sprint1/001_task-name/
+├── converted-files/
+│   ├── original-document.pdf          # Оригинальный файл
+│   ├── original-document.md           # Конвертированная версия
+│   ├── requirements-spec.docx         # Оригинальный файл
+│   ├── requirements-spec.md           # Конвертированная версия
+│   └── archive/                       # Архив старых версий
+│       ├── v1-document.pdf
+│       └── v1-document.md
+```
+
+##### `conversion-log.md` - ЛОГ КОНВЕРТАЦИИ
+**Когда создавать**: Автоматически при каждой конвертации.
+**Цель**: Отслеживание всех конвертированных файлов.
+
+```markdown
+# Лог конвертации: [Название задачи]
+
+## 2025-01-15 14:30 - Конвертация requirements.pdf
+**Оригинальный файл**: requirements.pdf (2.3 MB)
+**Конвертированный**: requirements.md (15.2 KB)
+**Метод**: MarkItDown MCP
+**Статус**: ✅ Успешно
+**Качество**: Высокое (сохранены таблицы и форматирование)
+
+## 2025-01-15 15:45 - Конвертация architecture.docx
+**Оригинальный файл**: architecture.docx (1.8 MB)
+**Конвертированный**: architecture.md (8.7 KB)
+**Метод**: MarkItDown MCP
+**Статус**: ✅ Успешно
+**Качество**: Среднее (потеряны некоторые диаграммы)
+
+## 2025-01-15 16:20 - Конвертация test-cases.xlsx
+**Оригинальный файл**: test-cases.xlsx (456 KB)
+**Конвертированный**: test-cases.md (12.1 KB)
+**Метод**: MarkItDown MCP
+**Статус**: ✅ Успешно
+**Качество**: Высокое (таблицы конвертированы корректно)
+```
+
+### **ИНТЕГРИРОВАННЫЙ WORKFLOW С MARKITDOWN**
+
+#### **Этап 1: Получение внешних файлов**
+```markdown
+1. **Получение файла**: Загрузка PDF/DOCX/других форматов
+2. **MarkItDown**: Конвертация в Markdown через data URI
+3. **Сохранение**: Оригинал + конвертированная версия
+4. **Логирование**: Запись в conversion-log.md
+5. **Индексация**: Markdown Rules MCP reindex_docs
+```
+
+#### **Этап 2: Обработка конвертированных файлов**
+```markdown
+1. **Проверка качества**: Анализ результата конвертации
+2. **Постобработка**: Исправление форматирования при необходимости
+3. **Интеграция**: Включение в документацию задачи
+4. **Синхронизация**: Обновление через Markdown Rules MCP
+```
+
+#### **Этап 3: Архивирование**
+```markdown
+1. **Версионирование**: Сохранение старых версий
+2. **Очистка**: Удаление временных файлов
+3. **Документирование**: Обновление conversion-log.md
+4. **Финальная индексация**: Markdown Rules MCP reindex_docs
+```
+
+### **АВТОМАТИЗАЦИЯ КОНВЕРТАЦИИ**
+
+#### **Скрипт автоматической конвертации:**
+```bash
+#!/bin/bash
+# convert-file-workflow.sh
+
+ORIGINAL_FILE="$1"
+TASK_NAME="$2"
+CONVERTED_NAME="$3"
+
+echo "📄 Конвертация файла $ORIGINAL_FILE..."
+
+# 1. Создание папки converted-files
+mkdir -p "info/sprint1/$TASK_NAME/converted-files"
+
+# 2. Копирование оригинального файла
+cp "$ORIGINAL_FILE" "info/sprint1/$TASK_NAME/converted-files/"
+
+# 3. Конвертация через MarkItDown
+echo "🔄 Конвертация через MarkItDown MCP..."
+
+# Чтение файла и конвертация в base64
+BASE64_CONTENT=$(base64 -w 0 "$ORIGINAL_FILE")
+FILE_EXTENSION="${ORIGINAL_FILE##*.}"
+
+# Определение MIME типа
+case "$FILE_EXTENSION" in
+    "pdf") MIME_TYPE="application/pdf" ;;
+    "docx") MIME_TYPE="application/vnd.openxmlformats-officedocument.wordprocessingml.document" ;;
+    "doc") MIME_TYPE="application/msword" ;;
+    "xlsx") MIME_TYPE="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ;;
+    "xls") MIME_TYPE="application/vnd.ms-excel" ;;
+    "pptx") MIME_TYPE="application/vnd.openxmlformats-officedocument.presentationml.presentation" ;;
+    "ppt") MIME_TYPE="application/vnd.ms-powerpoint" ;;
+    "html") MIME_TYPE="text/html" ;;
+    "txt") MIME_TYPE="text/plain" ;;
+    "csv") MIME_TYPE="text/csv" ;;
+    "rtf") MIME_TYPE="application/rtf" ;;
+    "epub") MIME_TYPE="application/epub+zip" ;;
+    "eml") MIME_TYPE="message/rfc822" ;;
+    "msg") MIME_TYPE="application/vnd.ms-outlook" ;;
+    "png") MIME_TYPE="image/png" ;;
+    "jpg"|"jpeg") MIME_TYPE="image/jpeg" ;;
+    "gif") MIME_TYPE="image/gif" ;;
+    "bmp") MIME_TYPE="image/bmp" ;;
+    "tiff") MIME_TYPE="image/tiff" ;;
+    "heic") MIME_TYPE="image/heic" ;;
+    *) MIME_TYPE="application/octet-stream" ;;
+esac
+
+# Конвертация через MarkItDown MCP
+CONVERTED_CONTENT=$(mcp_markitdown_convert_to_markdown --uri="data:$MIME_TYPE;base64,$BASE64_CONTENT")
+
+# 4. Сохранение конвертированного файла
+echo "$CONVERTED_CONTENT" > "info/sprint1/$TASK_NAME/converted-files/$CONVERTED_NAME.md"
+
+# 5. Логирование
+echo "## $(date '+%Y-%m-%d %H:%M') - Конвертация $ORIGINAL_FILE" >> "info/sprint1/$TASK_NAME/conversion-log.md"
+echo "**Оригинальный файл**: $ORIGINAL_FILE ($(du -h "$ORIGINAL_FILE" | cut -f1))" >> "info/sprint1/$TASK_NAME/conversion-log.md"
+echo "**Конвертированный**: $CONVERTED_NAME.md ($(du -h "info/sprint1/$TASK_NAME/converted-files/$CONVERTED_NAME.md" | cut -f1))" >> "info/sprint1/$TASK_NAME/conversion-log.md"
+echo "**Метод**: MarkItDown MCP" >> "info/sprint1/$TASK_NAME/conversion-log.md"
+echo "**Статус**: ✅ Успешно" >> "info/sprint1/$TASK_NAME/conversion-log.md"
+echo "" >> "info/sprint1/$TASK_NAME/conversion-log.md"
+
+# 6. Индексация
+echo "📚 Обновление индекса документации..."
+mcp_markdown-rules-mcp_reindex_docs
+
+echo "✅ Файл конвертирован и сохранен!"
+```
+
+#### **Скрипт пакетной конвертации:**
+```bash
+#!/bin/bash
+# batch-convert-workflow.sh
+
+TASK_NAME="$1"
+FILES_DIR="$2"
+
+echo "📄 Пакетная конвертация файлов для задачи $TASK_NAME..."
+
+# Создание папки converted-files
+mkdir -p "info/sprint1/$TASK_NAME/converted-files"
+
+# Конвертация всех файлов в директории
+for file in "$FILES_DIR"/*; do
+    if [ -f "$file" ]; then
+        filename=$(basename "$file")
+        name_without_ext="${filename%.*}"
+        
+        echo "🔄 Конвертация $filename..."
+        ./convert-file-workflow.sh "$file" "$TASK_NAME" "$name_without_ext"
+    fi
+done
+
+echo "✅ Пакетная конвертация завершена!"
+```
+
+### **ИНТЕГРАЦИЯ С TASK ORCHESTRATOR**
+
+#### **Автоматическое создание секций конвертации:**
+```javascript
+// Создание секций конвертации при создании задачи
+await mcp_task-orchestrator_bulk_create_sections({
+  sections: [
+    // ... существующие секции ...
+    {
+      entityType: "TASK",
+      entityId: task.id,
+      title: "Converted Files",
+      usageDescription: "Конвертированные файлы из внешних источников",
+      content: "# Конвертированные файлы: [Название задачи]\n\n## Файлы будут добавлены здесь...",
+      contentFormat: "MARKDOWN",
+      ordinal: 6,
+      tags: "conversion, markitdown, external-files"
+    },
+    {
+      entityType: "TASK", 
+      entityId: task.id,
+      title: "Conversion Log",
+      usageDescription: "Лог всех конвертированных файлов",
+      content: "# Лог конвертации: [Название задачи]\n\n## Конвертации будут добавлены здесь...",
+      contentFormat: "MARKDOWN",
+      ordinal: 7,
+      tags: "log, conversion, history"
+    }
+  ]
+})
+```
+
+### **ПРАКТИЧЕСКИЕ ПРИМЕРЫ ИСПОЛЬЗОВАНИЯ**
+
+#### **Пример 1: Конвертация PDF документа**
+```bash
+# 1. Получение PDF файла
+wget "https://example.com/requirements.pdf" -O requirements.pdf
+
+# 2. Конвертация через MarkItDown
+./convert-file-workflow.sh "requirements.pdf" "001_task-auth-system" "requirements"
+
+# 3. Результат:
+# - info/sprint1/001_task-auth-system/converted-files/requirements.pdf (оригинал)
+# - info/sprint1/001_task-auth-system/converted-files/requirements.md (конвертированный)
+# - Запись в conversion-log.md
+```
+
+#### **Пример 2: Конвертация Excel файла с тест-кейсами**
+```bash
+# 1. Получение Excel файла
+cp "test-cases.xlsx" "info/sprint1/001_task-auth-system/converted-files/"
+
+# 2. Конвертация
+./convert-file-workflow.sh "test-cases.xlsx" "001_task-auth-system" "test-cases"
+
+# 3. Результат: Excel таблица конвертирована в Markdown таблицу
+```
+
+#### **Пример 3: Конвертация Word документа с архитектурой**
+```bash
+# 1. Получение Word документа
+cp "architecture.docx" "info/sprint1/001_task-auth-system/converted-files/"
+
+# 2. Конвертация
+./convert-file-workflow.sh "architecture.docx" "001_task-auth-system" "architecture"
+
+# 3. Результат: Word документ конвертирован в Markdown с сохранением структуры
+```
+
+### **ОБЯЗАТЕЛЬНЫЕ ЧЕКАПОЙНТЫ MARKITDOWN**
+
+#### **Перед началом работы:**
+- [ ] Sequential Thinking выполнен для анализа требований
+- [ ] Perplexity Research проведен для изучения технологий
+- [ ] **ОБЯЗАТЕЛЬНО**: MarkItDown настроен для конвертации внешних файлов
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs
+- [ ] Task Orchestrator создана задача с секциями конвертации
+- [ ] Файловая структура создана с converted-files/ и conversion-log.md
+- [ ] Markdown Rules: reindex_docs после создания файлов
+
+#### **При получении внешних файлов:**
+- [ ] **ОБЯЗАТЕЛЬНО**: MarkItDown конвертирует файлы в Markdown
+- [ ] **ОБЯЗАТЕЛЬНО**: Сохраняются оригинальные и конвертированные версии
+- [ ] **ОБЯЗАТЕЛЬНО**: Записывается лог конвертации
+- [ ] Проверяется качество конвертации
+- [ ] Markdown Rules: reindex_docs после конвертации
+
+#### **В процессе работы:**
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs перед каждым этапом
+- [ ] **ОБЯЗАТЕЛЬНО**: MarkItDown используется для новых внешних файлов
+- [ ] Perplexity Ask используется для быстрых ответов
+- [ ] Sequential Thinking используется для решения проблем
+- [ ] Task Orchestrator синхронизируется каждые 15-30 минут
+- [ ] **ОБЯЗАТЕЛЬНО**: Все конвертации логируются
+- [ ] Файлы задачи обновляются
+- [ ] Markdown Rules: reindex_docs после каждого изменения
+
+#### **При завершении:**
+- [ ] Sequential Thinking выполнен финальный анализ
+- [ ] Perplexity Research проведен для финальных лучших практик
+- [ ] **ОБЯЗАТЕЛЬНО**: Все внешние файлы конвертированы
+- [ ] **ОБЯЗАТЕЛЬНО**: Лог конвертации завершен
+- [ ] Markdown Rules: list_indexed_docs + get_relevant_docs для финальной проверки
+- [ ] Markdown Rules: reindex_docs для финальной переиндексации
+- [ ] Task Orchestrator задача закрыта
+- [ ] **ОБЯЗАТЕЛЬНО**: Обновлены файлы спринта и статусы
+- [ ] **ОБЯЗАТЕЛЬНО**: Архив конвертированных файлов завершен
+- [ ] Файлы архивированы
+- [ ] Документация актуализирована
+
+### **ЛУЧШИЕ ПРАКТИКИ MARKITDOWN**
+
+#### **1. Подготовка файлов к конвертации:**
+- **Проверка формата**: Убедиться, что файл поддерживается MarkItDown
+- **Очистка**: Удалить пароли и защиту с файлов
+- **Оптимизация**: Сжать большие файлы перед конвертацией
+- **Резервное копирование**: Сохранить оригинальные файлы
+
+#### **2. Контроль качества конвертации:**
+- **Проверка структуры**: Убедиться, что заголовки и списки сохранены
+- **Проверка таблиц**: Проверить корректность конвертации таблиц
+- **Проверка изображений**: Убедиться, что изображения описаны текстом
+- **Проверка ссылок**: Проверить сохранение внутренних и внешних ссылок
+
+#### **3. Постобработка конвертированных файлов:**
+- **Исправление форматирования**: Привести к стандартам проекта
+- **Добавление метаданных**: Добавить информацию об источнике
+- **Структурирование**: Разбить большие файлы на логические части
+- **Интеграция**: Включить в общую документацию задачи
+
+#### **4. Управление версиями:**
+- **Версионирование**: Сохранять старые версии конвертированных файлов
+- **Отслеживание изменений**: Логировать все изменения в файлах
+- **Синхронизация**: Поддерживать актуальность между оригиналом и конвертированной версией
+- [ ] **Архивирование**: Архивировать устаревшие версии
+
+---
+
+**Интеграция MarkItDown MCP в workflow проекта обеспечивает единообразную обработку документов различных форматов, автоматическую конвертацию в Markdown и полное отслеживание всех конвертированных файлов, значительно упрощая работу с внешней документацией.**
+
+---
+
+**Интеграция Perplexity MCP в workflow проекта обеспечивает получение актуальной информации, глубокие исследования и анализ проблем в реальном времени, значительно повышая качество и обоснованность принимаемых технических решений.**

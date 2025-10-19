@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  document-converter:
+    build: .
+    ports:
+      - "8080:8000"  # FastAPI на порту 8080
+      - "8502:8501"  # Streamlit на порту 8502
+    environment:
+      - API_PORT=8000
+      - STREAMLIT_PORT=8501
+      - API_HOST=0.0.0.0
+      - STREAMLIT_HOST=0.0.0.0
+    volumes:
+      - ./uploads:/app/uploads
+      - ./converted:/app/converted
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

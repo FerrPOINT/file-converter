@@ -503,3 +503,4 @@ result = logging_converter.convert_with_logging("document.pdf")
 ---
 
 **Python SDK** предоставляет мощные инструменты для интеграции File Converter в ваши Python приложения с поддержкой batch обработки, мониторинга прогресса и подробного логирования.
+

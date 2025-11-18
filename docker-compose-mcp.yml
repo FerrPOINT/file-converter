@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  markdown-rules-mcp:
+    image: mcp/markdown-rules-mcp:latest
+    container_name: markdown-rules-mcp
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      - PROJECT_ROOT=/workspace
+      - MARKDOWN_INCLUDE=**/*.md,**/*.qmd
+      - MARKDOWN_EXCLUDE=**/node_modules/**,**/build/**,**/dist/**,**/.git/**,**/coverage/**,**/.next/**,**/.nuxt/**,**/out/**,**/.cache/**,**/tmp/**,**/temp/**,**/converted/**,**/Downloads/**,**/Documents/**,**/AppData/**,**/Desktop/**,**/Pictures/**,**/Music/**,**/Videos/**
+      - HOIST_CONTEXT=true
+      - AGENT_DOCS=./docs/AGENTS.qmd
+      - AUTO_DOCS=./docs/AGENTS.qmd,./docs/FILES_FLOW.qmd
+      - ALWAYS_DOCS=./docs/AGENTS.qmd,./docs/FILES_FLOW.qmd
+    stdin_open: true
+    tty: true
+    labels:
+      - "com.docker.compose.project=mcp"

@@ -634,3 +634,4 @@ docker exec -it <container-id> /bin/bash
 ---
 
 **Docker deployment** обеспечивает простое и надежное развертывание File Converter в любой среде с поддержкой масштабирования и мониторинга.
+
